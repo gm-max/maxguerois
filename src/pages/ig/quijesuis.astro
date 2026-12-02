@@ -1,5 +1,13 @@
 ---
 /**
+ * /ig/quijesuis — la landing Instagram, re-sluguee.
+ *
+ * Elle a vecu a /peptides et /fr/peptides jusqu'au 02/12. Max arrete
+ * « peptides » comme angle ; le contenu, lui, ne bouge pas. Les deux anciennes
+ * URL ont circule sur Instagram et restent vivantes en 301, declarees A LA FOIS
+ * dans vercel.json (la prod) et dans astro.config.mjs (le local et la preview,
+ * ou vercel.json ne s'applique pas).
+ *
  * Rendue a la demande, pas prerendue.
  *
  * Le formulaire est un vrai <form> : sans JavaScript, la route enregistre
@@ -12,7 +20,7 @@
  * indexe son cache edge sur l'URL complete, donc la page nue et chaque variante
  * ?ok=1 sont mises en cache separement, et aucune n'est personnalisee.
  */
-import PeptidesLanding from '../components/PeptidesLanding.astro';
+import PeptidesLanding from '../../components/PeptidesLanding.astro';
 
 export const prerender = false;
 

@@ -767,15 +767,17 @@ describe('reply', () => {
   });
 
   // The Instagram funnel landing. Without its RETURN_PATHS key a no-JS signup from
-  // /fr/peptides bounced to the blog archive: a different page, no confirmation, and
-  // the visitor left wondering whether it had worked.
+  // it bounced to the blog archive: a different page, no confirmation, and the
+  // visitor left wondering whether it had worked. The key keeps its historical
+  // name, `fr-peptides`, because it is stored on existing subscriber rows; the
+  // path follows the 02/12 re-slug to /ig/quijesuis.
   it('honours the fr-peptides key', async () => {
     const res = await post(
       { email: 'a@b.co' },
       { json: false, accept: 'text/html', endpoint: `${ENDPOINT}?lang=fr-peptides` },
     );
     expect(res.status).toBe(303);
-    expect(res.headers.get('location')).toBe(`${ORIGIN}/peptides?ok=1`);
+    expect(res.headers.get('location')).toBe(`${ORIGIN}/ig/quijesuis?ok=1`);
   });
 
   it('carries the error code back to fr-peptides too', async () => {
@@ -783,7 +785,7 @@ describe('reply', () => {
       { email: 'nope' },
       { json: false, accept: 'text/html', endpoint: `${ENDPOINT}?lang=fr-peptides` },
     );
-    expect(res.headers.get('location')).toBe(`${ORIGIN}/peptides?error=invalid_email`);
+    expect(res.headers.get('location')).toBe(`${ORIGIN}/ig/quijesuis?error=invalid_email`);
   });
 
   it('carries the error code back on a rejected submission', async () => {
@@ -842,10 +844,12 @@ describe('no-JS return path', () => {
         { json: false, accept: 'text/html', endpoint: `${ENDPOINT}?lang=${lang}` },
       );
       const path = new URL(res.headers.get('location')!).pathname;
-      // /peptides et non /fr/peptides : la landing a quitte le miroir FR le
-      // 27/08. Elle reste rendue a la demande, donc elle satisfait toujours
-      // l'invariant que ce test protege.
-      expect(['/fr/merci', '/thanks', '/peptides']).toContain(path);
+      // /ig/quijesuis : la landing a quitte le miroir FR le 27/08, puis a ete
+      // re-sluguee le 02/12. Elle reste rendue a la demande, donc elle satisfait
+      // toujours l'invariant que ce test protege. /peptides, devenu une 301, ne
+      // le satisferait PAS : une 301 vers une page a la demande n'est pas la
+      // page a la demande.
+      expect(['/fr/merci', '/thanks', '/ig/quijesuis']).toContain(path);
     }
   });
 });
