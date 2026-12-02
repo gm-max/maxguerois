@@ -45,10 +45,13 @@ const RETURN_PATHS: Record<string, string> = {
   // they left. /fr/merci and /thanks are `prerender = false` and can render the result.
   fr: '/fr/merci',
   en: '/thanks',
-  // The Instagram funnel landing. Without this key a no-JS signup from
-  // /fr/peptides lands back on the blog archive, which is not where the
-  // visitor was and does not carry the confirmation.
-  'fr-peptides': '/peptides',
+  // The Instagram funnel landing. Without this key a no-JS signup from it
+  // lands back on the blog archive, which is not where the visitor was and
+  // does not carry the confirmation. The key keeps its old name — it is stored
+  // on every existing subscriber row — while the path follows the 02/12
+  // re-slug: pointing it at /peptides would send a no-JS signup through a 301
+  // on the one request that carries ?ok=1.
+  'fr-peptides': '/ig/quijesuis',
 };
 const DEFAULT_LANG = 'fr';
 

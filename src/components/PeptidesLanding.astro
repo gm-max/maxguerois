@@ -1,21 +1,24 @@
 ---
 /**
- * La landing peptides, rendue a DEUX URL.
+ * La landing Instagram, servie a UNE URL : /ig/quijesuis.
  *
- * `/peptides` est la canonique. `/fr/peptides` sert le MEME contenu, en place
- * et sans redirection : un seul fichier, donc les deux URL ne peuvent pas se
- * desynchroniser. Une 301 avait ete posee puis retiree, parce qu'elle vit dans
- * vercel.json et ne s'applique donc qu'en production : en local et en preview
- * l'ancienne adresse renvoyait un 404 que personne ne pouvait tester.
+ * Elle a vecu a /peptides et /fr/peptides, les deux servant le MEME contenu en
+ * place. Le 02/12 elle a ete re-sluguee : « peptides » n'est plus l'angle, le
+ * contenu ne change pas. Les deux anciennes URL ont circule sur Instagram et
+ * repondent en 301, declarees a la fois dans vercel.json (la prod) et dans
+ * astro.config.mjs — vercel.json ne s'applique qu'en production, et sans la
+ * seconde declaration l'ancienne adresse renvoyait en local et en preview un
+ * 404 que personne ne pouvait tester.
  *
- * Le doublon de contenu est neutralise par le canonical, qui pointe toujours
- * sur /peptides quelle que soit l'URL demandee.
+ * Le canonical reste explicite plutot que deduit de l'URL demandee : le jour ou
+ * une seconde URL servira de nouveau cette page, le doublon sera neutralise
+ * sans qu'on ait a y repenser.
  */
 interface Props {
-    /** Toujours '/peptides' pour le canonical, quelle que soit l'URL servie. */
+    /** Chemin canonique a annoncer, quelle que soit l'URL servie. */
     canonicalPath?: string;
 }
-const { canonicalPath = '/peptides' } = Astro.props;
+const { canonicalPath = '/ig/quijesuis' } = Astro.props;
 /**
  * La landing du funnel Instagram, recentree sur les GLP-1 le 27/09.
  *
@@ -126,6 +129,14 @@ const fmtDate = (iso: string) =>
     new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const HERO = '/health-journey/max-peptides-hero.jpg';
+/**
+ * Les dimensions REELLES de HERO, et non les 1200x630 que Layout applique par
+ * defaut. Sans elles, `og:image:width` et `og:image:height` annoncaient une
+ * taille que le fichier n'a pas : partagee en DM, la vignette se recadrait mal
+ * ou ne se rendait pas du tout.
+ */
+const HERO_W = 1100;
+const HERO_H = 733;
 
 /**
  * Le ton d'une pastille vient de la CATEGORIE et non du hasard. Les trois tons
@@ -144,6 +155,8 @@ const chipTone = (c: string) => CHIP_TONE[c] ?? 'amber';
     ogUrl={`https://maxguerois.com${canonicalPath}`}
     ogImage={`https://maxguerois.com${HERO}`}
     ogImageAlt="Max Guerois"
+    ogImageWidth={HERO_W}
+    ogImageHeight={HERO_H}
     locale={locale}
     emailModal={false}
     standalone

@@ -1,0 +1,310 @@
+---
+/**
+ * /ig — le lien en bio Instagram.
+ *
+ * Une seule action : rejoindre la communauté Ouros. Le lien en bio pointait
+ * jusqu'ici sur la racine du site, qui est un hub éditorial sans action claire.
+ *
+ * Maquette validée : artboard `project/V5.dc.html` du canvas de design privé
+ * (variante « bandeau photo en haut », choisie parmi cinq le 02/12).
+ *
+ * Trois choix qui méritent d'être écrits :
+ *
+ * 1. `standalone` — la page est hors du miroir FR/EN. Sans lui, hreflang
+ *    annoncerait une jumelle `/fr/ig` qui n'existe pas, et le script de
+ *    détection de langue renverrait tout visiteur francophone — c'est-à-dire
+ *    le public visé — vers un 404.
+ * 2. Pas de navbar : le slot `nav` est remplacé par du vide. Une barre de
+ *    navigation ajoute deux liens concurrents en haut d'une page qui n'en veut
+ *    qu'un, et son `position: fixed` ferait passer le bandeau photo dessous.
+ * 3. Le texte du bouton est en `#1a1a1a`, PAS en blanc. Blanc sur `--accent`
+ *    donne 2,6:1, en dessous du seuil AA. Vérifié, ne pas « corriger ».
+ *
+ * Aucun JavaScript, aucune dépendance. `noindex` : la page est faite pour un
+ * lien cliqué, pas pour une recherche.
+ */
+import Layout from '../layouts/Layout.astro';
+
+const HERO = '/health-journey/max-peptides-hero.jpg';
+/**
+ * Les dimensions REELLES de HERO, et non les 1200x630 que Layout applique par
+ * defaut. Sans elles, `og:image:width` et `og:image:height` annoncaient une
+ * taille que le fichier n'a pas : partagee en DM, la vignette se recadrait mal
+ * ou ne se rendait pas du tout. Gardees honnetes par test/components/ig-page,
+ * qui lit la taille dans l'en-tete du JPEG lui-meme.
+ */
+const HERO_W = 1100;
+const HERO_H = 733;
+const COMMUNITY_URL = 'https://communaute.ouros.health/?utm_source=instagram&utm_medium=bio';
+
+const BENEFITS = [
+    'Des expériences réelles',
+    'Tes questions, des réponses',
+    'Accompagné à chaque étape',
+];
+---
+<Layout
+    title="Max Guérois — Rejoindre la communauté"
+    description="Je partage ce que j'apprends sur les GLP-1, sans filtre. Viens en parler avec des gens qui vivent la même chose."
+    ogUrl="https://maxguerois.com/ig"
+    ogImage={`https://maxguerois.com${HERO}`}
+    ogImageAlt="Max Guérois, en conversation"
+    ogImageWidth={HERO_W}
+    ogImageHeight={HERO_H}
+    locale="fr"
+    standalone
+    noindex
+    hideFooter
+    emailModal={false}
+>
+    <Fragment slot="nav"><span class="ig-nav-void" aria-hidden="true"></span></Fragment>
+
+    <main class="ig">
+        <img
+            class="ig-hero"
+            src={HERO}
+            alt="Max Guérois, en conversation"
+            width="1100"
+            height="733"
+        />
+
+        <div class="ig-body">
+            <h1 class="ig-name">Max Guérois</h1>
+            <p class="ig-tagline">Je partage ce que j'apprends sur les GLP-1, sans filtre.</p>
+
+            <div class="ig-rule" aria-hidden="true"></div>
+
+            <p class="ig-pitch">
+                Tu es sous traitement, ou tu te poses des questions&nbsp;? Viens en parler
+                avec des gens qui vivent la même chose.
+            </p>
+
+            <ul class="ig-list">
+                {BENEFITS.map((item) => (
+                    <li class="ig-item">
+                        <svg class="ig-check" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <span>{item}</span>
+                    </li>
+                ))}
+            </ul>
+
+            <div class="ig-spacer" aria-hidden="true"></div>
+
+            <a class="ig-cta" href={COMMUNITY_URL}>
+                <span>Rejoindre la communauté</span>
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <path d="M3 9h11M10 5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </a>
+            <p class="ig-reassure">Gratuit · En français · Sans engagement</p>
+
+            <a class="ig-secondary" href="/ig/quijesuis">
+                <span class="ig-secondary-text">
+                    <span class="ig-secondary-title">Qui je suis</span>
+                    <span class="ig-secondary-sub">Ex-fondateur de Lucis</span>
+                </span>
+                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <path d="M3 9h11M10 5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </a>
+
+            <p class="ig-disclaimer">Je ne suis pas médecin. Rien ici n'est un avis médical.</p>
+        </div>
+    </main>
+</Layout>
+
+<style>
+    /* Les seules valeurs non tokenisées de la page vivent ici, nommées une
+       fois. Tout le reste tire sur les tokens de global.css, dark mode compris :
+       la page n'a aucune règle [data-theme="dark"], et ne doit pas en gagner. */
+    .ig {
+        --ig-hero-h: 272px;
+        --ig-gap-item: 9px;
+        --ig-gap-icon: 10px;
+        --ig-rule-gap: 18px;
+        --ig-cta-h: 60px;
+        --ig-secondary-h: 56px;
+
+        --ig-t-name: 32px;
+        --ig-t-pitch: 16px;
+        --ig-t-item: 14px;
+        --ig-t-cta: 17px;
+        --ig-t-secondary: 15px;
+        --ig-t-micro: 12px;
+
+        display: flex;
+        flex-direction: column;
+        /* svh et non vh : sur iOS la barre d'URL fait mentir vh de ~60px, donc
+           le bouton se retrouvait sous le pli au premier affichage. */
+        min-height: 100vh;
+        min-height: 100svh;
+    }
+
+    /* Le bandeau sort de la gouttière : pleine largeur réelle, pas 390 - 48. */
+    .ig-hero {
+        display: block;
+        flex: none;
+        width: 100%;
+        height: var(--ig-hero-h);
+        object-fit: cover;
+        background: var(--bg-subtle);
+    }
+
+    .ig-body {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+        max-width: 420px;
+        width: 100%;
+        margin: 0 auto;
+        padding: var(--sp-6);
+    }
+
+    .ig-name {
+        font-family: var(--font-display);
+        font-weight: 300;
+        font-size: var(--ig-t-name);
+        line-height: 1.12;
+        letter-spacing: -0.01em;
+    }
+
+    .ig-tagline {
+        margin-top: var(--sp-1);
+        font-size: var(--ig-t-item);
+        line-height: 1.5;
+        color: var(--text-tertiary);
+    }
+
+    .ig-rule {
+        height: 1px;
+        background: var(--border);
+        margin: var(--ig-rule-gap) 0;
+    }
+
+    .ig-pitch {
+        font-size: var(--ig-t-pitch);
+        line-height: 1.6;
+    }
+
+    .ig-list {
+        list-style: none;
+        margin-top: var(--sp-4);
+        display: flex;
+        flex-direction: column;
+        gap: var(--ig-gap-item);
+    }
+
+    .ig-item {
+        display: flex;
+        align-items: center;
+        gap: var(--ig-gap-icon);
+        font-size: var(--ig-t-item);
+        line-height: 1.4;
+        color: var(--text-secondary);
+    }
+
+    .ig-check {
+        flex: none;
+        color: var(--accent);
+    }
+
+    /* Pousse la conversion en bas de l'écran sur un grand téléphone, et ne
+       coûte rien sur un petit : la page grandit alors naturellement. */
+    .ig-spacer {
+        flex-grow: 1;
+        min-height: var(--sp-8);
+    }
+
+    .ig-cta {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: var(--ig-gap-icon);
+        min-height: var(--ig-cta-h);
+        padding: var(--sp-4) var(--sp-6);
+        background: var(--accent);
+        border-radius: var(--radius-lg);
+        text-decoration: none;
+        /* Near-black, en clair COMME en sombre. Le blanc sur l'ambre tombe a
+           2,6:1 : illisible, mesure faite. Ne pas repasser en var(--text), qui
+           s'eclaircit en mode sombre alors que le fond, lui, reste ambre. */
+        color: #1a1a1a;
+        font-size: var(--ig-t-cta);
+        font-weight: 500;
+        line-height: 1.2;
+        transition: opacity var(--duration-short) ease;
+    }
+
+    .ig-cta svg { flex: none; }
+    .ig-cta:hover { opacity: 0.88; }
+
+    .ig-reassure {
+        margin-top: var(--sp-2);
+        font-size: var(--ig-t-micro);
+        line-height: 1.4;
+        color: var(--text-tertiary);
+        text-align: center;
+    }
+
+    .ig-secondary {
+        margin-top: var(--sp-3);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--sp-3);
+        min-height: var(--ig-secondary-h);
+        padding: var(--sp-3) var(--sp-4);
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        text-decoration: none;
+        color: var(--text);
+        transition: background-color var(--duration-short) ease;
+    }
+
+    .ig-secondary:hover { background: var(--hover-bg); }
+    .ig-secondary svg { flex: none; color: var(--text-tertiary); }
+
+    .ig-secondary-text {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .ig-secondary-title {
+        font-size: var(--ig-t-secondary);
+        font-weight: 500;
+        line-height: 1.3;
+    }
+
+    .ig-secondary-sub {
+        font-size: var(--ig-t-micro);
+        line-height: 1.3;
+        color: var(--text-tertiary);
+    }
+
+    /* La maquette est dessinee en 390 x 844, la taille d'un iPhone courant, ou
+       la page tient juste. Sur un ecran de la generation SE (667px de haut) la
+       meme page depasse de pres de 200px et la conversion tombe sous le pli.
+       Le bandeau est ce qui coute le plus cher par pixel d'information : il
+       maigrit la, et seulement la. Les iPhone recents gardent le 272 valide. */
+    @media (max-height: 740px) {
+        .ig {
+            --ig-hero-h: 180px;
+            --ig-rule-gap: var(--sp-3);
+        }
+
+        .ig-spacer { min-height: 0; }
+    }
+
+    /* Le pied de page du site est supprime ici (`hideFooter`), donc la mention
+       doit vivre sur la page elle-meme : elle ne disparait pas avec lui. */
+    .ig-disclaimer {
+        margin-top: var(--sp-3);
+        font-size: var(--ig-t-micro);
+        line-height: 1.4;
+        color: var(--text-tertiary);
+        text-align: center;
+    }
+</style>

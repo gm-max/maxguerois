@@ -34,6 +34,10 @@ export default defineConfig({
     '/fr/experiments/testosterone': '/fr/newsletter/testosterone',
     '/fr/experiments/supplements': '/fr/newsletter/supplements',
     '/fr/experiments/max-biomarkers': '/fr/newsletter/max-biomarkers',
+    // La landing Instagram, re-sluguee le 02/12. Les deux anciennes URL ont
+    // circule sur Instagram : un 404 serait paye en leads.
+    '/peptides': '/ig/quijesuis',
+    '/fr/peptides': '/ig/quijesuis',
   },
   i18n: {
     defaultLocale: 'en',

@@ -114,6 +114,16 @@
       "source": "/fr/experiments",
       "destination": "/fr/newsletter",
       "permanent": true
+    },
+    {
+      "source": "/peptides",
+      "destination": "/ig/quijesuis",
+      "permanent": true
+    },
+    {
+      "source": "/fr/peptides",
+      "destination": "/ig/quijesuis",
+      "permanent": true
     }
   ],
   "headers": [
