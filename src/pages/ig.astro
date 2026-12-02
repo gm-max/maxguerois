@@ -225,7 +225,12 @@ const BENEFITS = [
         max-width: 420px;
         width: 100%;
         margin: 0 auto;
+        /* Le bas prend en plus la zone sure du telephone. Dans le navigateur
+           integre d'Instagram elle vaut 0, une barre d'outils occupant deja le
+           bas ; en plein ecran (Safari, ecran d'accueil) elle vaut la barre
+           d'indicateur, et sans elle la mention legale se glissait dessous. */
         padding: var(--sp-6);
+        padding-bottom: calc(var(--sp-6) + env(safe-area-inset-bottom, 0px));
     }
 
     .ig-name {
@@ -380,7 +385,20 @@ const BENEFITS = [
             --ig-rule-gap: var(--sp-3);
         }
 
-        .ig-spacer { min-height: 0; }
+        /* PAS zero. A zero, le ressort n'ayant plus rien a distribuer sur un
+           ecran court, le bouton venait se coller sous la derniere ligne de la
+           liste : zero pixel entre les deux, mesure dans le navigateur
+           d'Instagram le 02/12. Un plancher garde l'action detachee du texte
+           qui la precede, meme quand la page deborde. */
+        .ig-spacer { min-height: var(--sp-4); }
+    }
+
+    /* Ces 16px retrouves se paient sur le bandeau, pas sur la conversion. Sous
+       620px de haut (un iPhone SE dans le navigateur d'Instagram : 553px
+       utiles), le plancher du ressort poussait le bouton 3px sous le pli. Le
+       bandeau maigrit de 30px, le bouton repasse dessus avec de la marge. */
+    @media (max-height: 620px) {
+        .ig { --ig-hero-h: 150px; }
     }
 
     /* Le pied de page du site est supprime ici (`hideFooter`), donc la mention

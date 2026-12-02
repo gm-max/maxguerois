@@ -124,6 +124,24 @@ describe('/ig — la page bio Instagram', () => {
         expect(page).toContain('object-position: center 28%;');
     });
 
+    it("garde un ecart entre la liste et le bouton sur un ecran court", () => {
+        // Le ressort `.ig-spacer` ne distribue plus rien des que la page
+        // deborde. A `min-height: 0` le bouton venait donc se coller sous la
+        // derniere ligne de la liste, zero pixel entre les deux, dans le
+        // navigateur d'Instagram. Un plancher est ce qui l'en detache.
+        expect(page).not.toContain('.ig-spacer { min-height: 0; }');
+        expect(page).toContain('.ig-spacer { min-height: var(--sp-4); }');
+        // Et ces pixels se paient sur le bandeau sous 620px de haut, sinon le
+        // bouton repasse sous le pli sur un iPhone SE.
+        expect(page).toContain('@media (max-height: 620px)');
+    });
+
+    it("respecte la zone sure en bas de l'ecran", () => {
+        expect(page).toContain(
+            'padding-bottom: calc(var(--sp-6) + env(safe-area-inset-bottom, 0px));',
+        );
+    });
+
     it('annonce en Open Graph la taille reelle de la photo servie', () => {
         const hero = constant('HERO');
         const real = jpegSize(resolve(ROOT, 'public', hero.replace(/^\//, '')));
