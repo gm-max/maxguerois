@@ -183,12 +183,23 @@ const BENEFITS = [
         --ig-t-secondary: 15px;
         --ig-t-micro: 12px;
 
+        --ig-card-w: 420px;
+
         display: flex;
         flex-direction: column;
         /* svh et non vh : sur iOS la barre d'URL fait mentir vh de ~60px, donc
            le bouton se retrouvait sous le pli au premier affichage. */
         min-height: 100vh;
         min-height: 100svh;
+
+        /* LA CARTE S'ARRETE ICI. Sans ce plafond, seul `.ig-body` etait borne a
+           420px et la photo, elle, s'etirait a toute la fenetre : a 1440px elle
+           faisait 1440x272 pour une source 1100x733, donc `cover` jetait 75% de
+           la hauteur et coupait la tete de Max. Le texte restait une colonne
+           etroite sous une banniere pleine largeur, ce qui n'etait ni du mobile
+           ni du bureau. Mesure le 02/12 sur le site en production. */
+        max-width: var(--ig-card-w);
+        margin-inline: auto;
     }
 
     /* Le bandeau sort de la gouttière : pleine largeur réelle, pas 390 - 48. */
@@ -198,6 +209,12 @@ const BENEFITS = [
         width: 100%;
         height: var(--ig-hero-h);
         object-fit: cover;
+        /* Le visage est dans le HAUT de l'image, vers 22% de sa hauteur. Au
+           centre par defaut, la fenetre de `cover` commencait a 18% et lui
+           rasait le crane des que la photo raccourcissait — ce qui arrive des
+           qu'un ecran passe sous 740px de haut. Ancre plus haut, le visage
+           survit aux deux hauteurs de hero. */
+        object-position: center 28%;
         background: var(--bg-subtle);
     }
 
@@ -338,6 +355,25 @@ const BENEFITS = [
        meme page depasse de pres de 200px et la conversion tombe sous le pli.
        Le bandeau est ce qui coute le plus cher par pixel d'information : il
        maigrit la, et seulement la. Les iPhone recents gardent le 272 valide. */
+    /* AU-DELA DE LA LARGEUR DE LA CARTE, le plein ecran n'a plus de sens : la
+       carte ne peut plus grandir, donc l'etirer verticalement sur 100svh la
+       transformait en bande etroite collee en haut d'une fenetre vide, avec le
+       bouton rejete tout en bas par le ressort. Ici elle reprend la hauteur de
+       son contenu et devient ce qu'elle est : une carte posee sur la page. Le
+       cadre et le coin arrondi disent que c'est voulu. Mobile n'y touche pas,
+       la carte y reste bord a bord. */
+    @media (min-width: 480px) {
+        .ig {
+            min-height: 0;
+            margin-block: var(--sp-12);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-lg);
+            /* La photo est le haut de la carte : sans cette ligne ses angles
+               depassaient le rayon du cadre. */
+            overflow: hidden;
+        }
+    }
+
     @media (max-height: 740px) {
         .ig {
             --ig-hero-h: 180px;
