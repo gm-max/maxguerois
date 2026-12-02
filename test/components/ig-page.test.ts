@@ -107,6 +107,23 @@ describe('/ig — la page bio Instagram', () => {
         expect(page).not.toContain('posthog.capture');
     });
 
+    it("borne la carte, au lieu de laisser la photo s'etirer a la fenetre", () => {
+        // Sans ce plafond, seul `.ig-body` etait borne a 420px : a 1440px la
+        // photo faisait 1440x272 pour une source 1100x733, donc `cover` jetait
+        // 75% de la hauteur et coupait la tete. Trouve par Max sur le site en
+        // production, pas par un test — d'ou celui-ci.
+        expect(page).toContain('max-width: var(--ig-card-w);');
+        expect(page).toContain('margin-inline: auto;');
+    });
+
+    it('ancre le cadrage sur le visage, pas au centre de la photo', () => {
+        // Le visage est vers 22% de la hauteur de l'image. Au centre, la
+        // fenetre de `cover` lui rasait le crane des que le hero raccourcit,
+        // ce qui arrive sous 740px de haut — donc sur un iPhone SE dans le
+        // navigateur d'Instagram, exactement le public de cette page.
+        expect(page).toContain('object-position: center 28%;');
+    });
+
     it('annonce en Open Graph la taille reelle de la photo servie', () => {
         const hero = constant('HERO');
         const real = jpegSize(resolve(ROOT, 'public', hero.replace(/^\//, '')));
