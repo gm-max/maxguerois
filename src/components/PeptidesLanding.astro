@@ -129,6 +129,14 @@ const fmtDate = (iso: string) =>
     new Date(iso).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
 
 const HERO = '/health-journey/max-peptides-hero.jpg';
+/**
+ * Les dimensions REELLES de HERO, et non les 1200x630 que Layout applique par
+ * defaut. Sans elles, `og:image:width` et `og:image:height` annoncaient une
+ * taille que le fichier n'a pas : partagee en DM, la vignette se recadrait mal
+ * ou ne se rendait pas du tout.
+ */
+const HERO_W = 1100;
+const HERO_H = 733;
 
 /**
  * Le ton d'une pastille vient de la CATEGORIE et non du hasard. Les trois tons
@@ -147,6 +155,8 @@ const chipTone = (c: string) => CHIP_TONE[c] ?? 'amber';
     ogUrl={`https://maxguerois.com${canonicalPath}`}
     ogImage={`https://maxguerois.com${HERO}`}
     ogImageAlt="Max Guerois"
+    ogImageWidth={HERO_W}
+    ogImageHeight={HERO_H}
     locale={locale}
     emailModal={false}
     standalone

@@ -26,6 +26,15 @@
 import Layout from '../layouts/Layout.astro';
 
 const HERO = '/health-journey/max-peptides-hero.jpg';
+/**
+ * Les dimensions REELLES de HERO, et non les 1200x630 que Layout applique par
+ * defaut. Sans elles, `og:image:width` et `og:image:height` annoncaient une
+ * taille que le fichier n'a pas : partagee en DM, la vignette se recadrait mal
+ * ou ne se rendait pas du tout. Gardees honnetes par test/components/ig-page,
+ * qui lit la taille dans l'en-tete du JPEG lui-meme.
+ */
+const HERO_W = 1100;
+const HERO_H = 733;
 const COMMUNITY_URL = 'https://communaute.ouros.health/?utm_source=instagram&utm_medium=bio';
 
 const BENEFITS = [
@@ -40,6 +49,8 @@ const BENEFITS = [
     ogUrl="https://maxguerois.com/ig"
     ogImage={`https://maxguerois.com${HERO}`}
     ogImageAlt="Max Guérois, en conversation"
+    ogImageWidth={HERO_W}
+    ogImageHeight={HERO_H}
     locale="fr"
     standalone
     noindex
