@@ -115,6 +115,55 @@ const BENEFITS = [
     </main>
 </Layout>
 
+<script>
+    /**
+     * Les deux seuls gestes possibles sur cette page.
+     *
+     * POURQUOI un evenement explicite plutot que l'autocapture. PostHog capture
+     * deja le clic, mais noye dans `$autocapture` : pour sortir le chiffre il
+     * faut filtrer sur un selecteur CSS, qui changera au premier remaniement de
+     * la page et emportera la serie avec lui. Un evenement nomme survit au
+     * remaniement. Et c'est LE chiffre de cette page : elle n'existe que pour
+     * le clic vers la communaute, elle est `noindex`, elle n'a pas d'autre
+     * contenu. Sans lui, « combien de gens sont passes du lien en bio a la
+     * communaute » se lit a la main dans l'autocapture, donc ne se lit pas.
+     *
+     * `destination` porte l'URL EN ENTIER, UTM compris. Le jour ou le lien en
+     * bio portera une autre campagne, la ventilation sera deja la, sans retour
+     * dans ce fichier.
+     *
+     * Relais vers la file posee par Layout.astro, jamais posthog en direct :
+     * ce module est differe, un clic tres rapide peut le precede, et la file
+     * est precisement ce qui rattrape ces premieres centaines de millisecondes.
+     * Le meme `if (window.mgTrack)` que PeptidesLanding et NewsletterEmbed.
+     *
+     * CE QUI N'EST PAS GARANTI : le clic sur la communaute quitte le site. Le
+     * navigateur peut abandonner une requete en vol pendant qu'il navigue.
+     * posthog-js envoie en `fetch` avec `keepalive` et bascule sur
+     * `sendBeacon` au deliement, ce qui couvre le cas courant, mais un depart
+     * tres rapide sur un reseau lent peut encore perdre l'evenement. Donc ce
+     * compteur est un PLANCHER, pas un decompte exact : il se compare a
+     * lui-meme dans le temps, pas aux inscriptions vues chez Ouros.
+     */
+    function track(name, props) {
+        if (window.mgTrack) window.mgTrack(name, props);
+    }
+
+    var cta = document.querySelector('.ig-cta');
+    if (cta) {
+        cta.addEventListener('click', function () {
+            track('ig_cta_clicked', { destination: cta.getAttribute('href') });
+        });
+    }
+
+    var secondary = document.querySelector('.ig-secondary');
+    if (secondary) {
+        secondary.addEventListener('click', function () {
+            track('ig_secondary_clicked');
+        });
+    }
+</script>
+
 <style>
     /* Les seules valeurs non tokenisées de la page vivent ici, nommées une
        fois. Tout le reste tire sur les tokens de global.css, dark mode compris :

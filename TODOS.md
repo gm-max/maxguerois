@@ -54,7 +54,7 @@ le même défaut. La même tâche planifiée peut couvrir les deux.
 
 ## P5 — Test A/B de la pop-up guide (en attente de volume)
 **Statut :** capture le 2026-08-27 lors de `/plan-eng-review` sur `feat/posthog`.
-**Declencheur chiffre :** quand `/peptides` depasse ~2 000 visites par mois, soit
+**Declencheur chiffre :** quand `/ig/quijesuis` depasse ~2 000 visites par mois, soit
 une fois le trafic Instagram installe. Avant ce seuil, un test sur un taux de
 conversion de quelques pour cent ne conclura pas avant des mois.
 

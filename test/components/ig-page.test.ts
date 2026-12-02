@@ -92,6 +92,21 @@ describe('/ig — la page bio Instagram', () => {
         expect(page).toMatch(/\n\s+noindex\n/);
     });
 
+    it("nomme le clic vers la communaute, au lieu de le laisser dans l'autocapture", () => {
+        // Un evenement NOMME, parce que c'est le seul chiffre de cette page et
+        // que l'alternative — filtrer `$autocapture` sur un selecteur CSS —
+        // meurt au premier remaniement du bouton, en emportant la serie.
+        expect(page).toContain("track('ig_cta_clicked', { destination: cta.getAttribute('href') })");
+        expect(page).toContain("track('ig_secondary_clicked')");
+    });
+
+    it('passe par la file de Layout, jamais par posthog en direct', () => {
+        // Ce module est differe : un clic tres rapide peut le preceder, et la
+        // file est precisement ce qui rattrape ces premieres millisecondes.
+        expect(page).toContain('if (window.mgTrack) window.mgTrack(name, props);');
+        expect(page).not.toContain('posthog.capture');
+    });
+
     it('annonce en Open Graph la taille reelle de la photo servie', () => {
         const hero = constant('HERO');
         const real = jpegSize(resolve(ROOT, 'public', hero.replace(/^\//, '')));
