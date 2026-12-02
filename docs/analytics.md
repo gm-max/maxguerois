@@ -16,7 +16,7 @@ verite. Ne jamais citer un chiffre d'inscriptions depuis GA4 ou PostHog.
 **GA4** (`G-DR1W1B2VV5`, `Layout.astro`) porte l'historique : cinq mois sur les
 articles et l'accueil. C'est sa seule raison de rester.
 
-**PostHog** repond a « ou ils decrochent » : le funnel de `/peptides`, quel
+**PostHog** repond a « ou ils decrochent » : le funnel de `/ig/quijesuis`, quel
 formulaire convertit a nombre de vues egal, et si la pop-up derange. GA4 y est
 mauvais a ce volume — il agrege et masque les petits nombres, exactement la ou
 on a besoin de les voir.
@@ -56,7 +56,7 @@ l'atteignent. D'ou `*_form_seen`, le denominateur.
 banniere de consentement**, et l'audience est francaise.
 
 Le funnel survit parce qu'il tient ENTIEREMENT dans un seul chargement de page :
-arrivee, saisie, envoi, inscription se produisent tous sur `/peptides`.
+arrivee, saisie, envoi, inscription se produisent tous sur `/ig/quijesuis`.
 
 Ce qu'on perd : reconnaitre un visiteur d'un jour a l'autre. Assume.
 
@@ -108,8 +108,11 @@ les deux entonnoirs dans les memes tuiles.
 | `peptides_form_failed` / `newsletter_form_failed` | echec cote visiteur | `source`, `reason` |
 | `peptides_guide_shown` | pop-up REELLEMENT affichee (`dlg.open` verifie) | — |
 | `peptides_guide_dismissed` | pop-up fermee sans inscription, une seule fois | — |
+| `ig_cta_clicked` | clic sur le bouton de `/ig` vers la communaute | `destination` |
+| `ig_secondary_clicked` | clic sur « Qui je suis » depuis `/ig` | — |
 
-`peptides_*` vient de `/peptides` et distingue ses quatre formulaires
+`peptides_*` vient de `/ig/quijesuis` (l'ancien `/peptides`, cf. la rupture
+de serie plus bas) et distingue ses quatre formulaires
 (`fr-peptides`, `-newsletter`, `-guide`, `-modal`). `newsletter_*` vient de
 `NewsletterEmbed`, present deux fois par article sur une vingtaine de pages ;
 `$pathname` suffit a ventiler par article.
@@ -134,7 +137,7 @@ apres la verification. Le chunk reste hors du chemin critique.
 defaut d'uBlock et de Brave. Sans `.catch()` sur `initAnalytics()`, chaque page
 produisait une promesse rejetee non geree pour une part reelle des visiteurs.
 
-**Le double comptage.** `/peptides` et `/fr/peptides` servent le meme contenu
+**Le double comptage.** `/peptides` et `/fr/peptides` servaient le meme contenu
 sous deux URL. La correction vit dans `before_send`, le SEUL point de passage de
 tous les evenements : la corriger sur la seule vue de page laissait l'autocapture
 et les heatmaps sur l'URL reelle, donc le jeu de donnees coupe en deux.
@@ -156,6 +159,34 @@ quelqu'un qui vient de s'inscrire depuis la pop-up.
 Et l'affichage n'etait pas verifie : on comptait juste apres l'appel a
 `showModal()`, donc un affichage fantome sur tout moteur qui ne l'implemente pas.
 Seul `dlg.open` prouve qu'elle est ouverte.
+
+## La rupture de serie du 02/12/2026
+
+La landing a change d'adresse : `/peptides` et `/fr/peptides` sont devenues des
+301 vers **`/ig/quijesuis`**. Le chemin rapporte suit le canonical, donc GA4 et
+PostHog ont change de nom de page le meme jour.
+
+**Ce qu'il faut en faire quand on lit un graphique.** Toute vue filtree sur le
+chemin `/peptides` tombe a zero a partir du 02/12 : la page n'a pas perdu son
+trafic, elle a change d'etiquette. Un rapport a cheval sur la date montre deux
+pages la ou il n'y a qu'une, et leur somme est le vrai chiffre. Les evenements,
+eux, n'ont PAS ete renommes : `peptides_form_seen` et ses voisins continuent
+sans coupure, et un entonnoir bati sur eux traverse la date sans rien perdre.
+C'est la lecture a privilegier.
+
+**Les vues a repointer** sont celles qui filtrent sur le chemin, pas sur
+l'evenement. Rien dans le code ne les connait : elles vivent dans le projet
+PostHog et dans GA4.
+
+## La page bio Instagram, `/ig`
+
+Elle se rapporte sous son propre chemin, `/ig`, et ne se melange a rien : elle
+est `standalone`, servie a une seule URL, et `noindex`. Son seul geste utile est
+le clic vers la communaute, mesure par `ig_cta_clicked` (voir la note dans
+`src/pages/ig.astro` sur pourquoi un evenement nomme plutot que l'autocapture,
+et pourquoi ce compteur est un plancher et non un decompte exact).
+
+Elle ne porte aucun formulaire : aucun evenement `*_form_*` n'en vient.
 
 ## Ce qui n'envoie rien
 

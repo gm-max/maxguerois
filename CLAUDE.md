@@ -97,7 +97,7 @@ Own stack since 2026-08-26. beehiiv is gone: no embed, no iframe, no beehiiv hos
   Three layers now, in this order: honeypot, 5-per-hour rate limit per IP hash, then
   the token. Server half in `src/lib/turnstile.ts`, client half in
   `TurnstileGate.astro` (rendered once from Layout, used by BOTH NewsletterEmbed and
-  PeptidesLanding — /peptides posts to the same route and would break if it were
+  PeptidesLanding — /ig/quijesuis posts to the same route and would break if it were
   left out). Needs `PUBLIC_TURNSTILE_SITE_KEY` **and** `TURNSTILE_SECRET_KEY`: one
   without the other is a 'partial' state that does NOT enforce, logs loudly, and is
   reported by `/api/health`. The site key is read at BUILD time, so changing it needs
