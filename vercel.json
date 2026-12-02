@@ -124,6 +124,11 @@
       "source": "/fr/peptides",
       "destination": "/ig/quijesuis",
       "permanent": true
+    },
+    {
+      "source": "/fr/ig",
+      "destination": "/ig",
+      "permanent": true
     }
   ],
   "headers": [

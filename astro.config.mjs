@@ -38,6 +38,11 @@ export default defineConfig({
     // circule sur Instagram : un 404 serait paye en leads.
     '/peptides': '/ig/quijesuis',
     '/fr/peptides': '/ig/quijesuis',
+    // /ig est en francais mais vit HORS du miroir FR/EN : elle est `standalone`,
+    // servie a une seule URL, sans page soeur. Le prefixe /fr est donc le reflexe
+    // naturel de quiconque connait le reste du site, et il tombait sur un 404.
+    // Max l'a tape lui-meme le jour de la mise en ligne.
+    '/fr/ig': '/ig',
   },
   i18n: {
     defaultLocale: 'en',
