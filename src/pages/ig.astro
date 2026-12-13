@@ -2,26 +2,38 @@
 /**
  * /ig — le lien en bio Instagram.
  *
- * Une seule action : rejoindre la communauté Ouros. Le lien en bio pointait
- * jusqu'ici sur la racine du site, qui est un hub éditorial sans action claire.
+ * DEUX ACTIONS, PLUS UNE. L'estimation gratuite passe devant la communauté :
+ * elle répond à la question que les gens se posent AVANT de vouloir en parler,
+ * « combien je peux perdre ». La communauté reste, en seconde section. « Qui je
+ * suis » ferme la page.
  *
- * Maquette validée : artboard `project/V5.dc.html` du canvas de design privé
- * (variante « bandeau photo en haut », choisie parmi cinq le 02/12).
+ * Maquette validée : artboard `project/S2.dc.html` du canvas de design privé
+ * (« les sections deviennent des cartes », choisie le 13/12 parmi trois).
  *
- * Trois choix qui méritent d'être écrits :
+ * Les choix qui méritent d'être écrits :
  *
  * 1. `standalone` — la page est hors du miroir FR/EN. Sans lui, hreflang
  *    annoncerait une jumelle `/fr/ig` qui n'existe pas, et le script de
  *    détection de langue renverrait tout visiteur francophone — c'est-à-dire
  *    le public visé — vers un 404.
  * 2. Pas de navbar : le slot `nav` est remplacé par du vide. Une barre de
- *    navigation ajoute deux liens concurrents en haut d'une page qui n'en veut
- *    qu'un, et son `position: fixed` ferait passer le bandeau photo dessous.
- * 3. Le texte du bouton est en `#1a1a1a`, PAS en blanc. Blanc sur `--accent`
- *    donne 2,6:1, en dessous du seuil AA. Vérifié, ne pas « corriger ».
+ *    navigation ajoute des liens concurrents en haut d'une page qui n'en veut
+ *    pas, et son `position: fixed` passerait sur le bandeau photo.
+ * 3. LE NOM EST SUR LA PHOTO, pas sous elle. Ça rend au corps de page les
+ *    117px que le bloc d'identité occupait, et sur une page qui porte
+ *    maintenant deux sections complètes, ces pixels décident de ce qui est
+ *    visible avant le premier scroll.
+ * 4. SÉPARÉES PAR LA SURFACE, PAS PAR UN TRAIT. Chaque section est une carte
+ *    posée sur le fond de page. Le filet n'a plus rien à séparer, il saute.
+ * 5. Le bouton principal s'INVERSE avec le thème : fond `--text`, contenu
+ *    `--bg`. La maquette le voulait noir avec un sous-titre ambré ; l'ambre sur
+ *    noir donne 6,3:1 en clair, mais en sombre `--accent` sur un bouton devenu
+ *    clair tombe à 1,9:1. Un bouton figé en noir, lui, disparaîtrait sur le
+ *    fond sombre. Inversé, il reste l'objet le plus contrasté de la page dans
+ *    les deux thèmes, et l'ambre vit dans les puces et les icônes, où il tient.
  *
- * Aucun JavaScript, aucune dépendance. `noindex` : la page est faite pour un
- * lien cliqué, pas pour une recherche.
+ * Aucun JavaScript de rendu, aucune dépendance. `noindex` : la page est faite
+ * pour un lien cliqué, pas pour une recherche.
  */
 import Layout from '../layouts/Layout.astro';
 
@@ -35,17 +47,46 @@ const HERO = '/health-journey/max-peptides-hero.jpg';
  */
 const HERO_W = 1100;
 const HERO_H = 733;
-const COMMUNITY_URL = 'https://communaute.ouros.health/?utm_source=instagram&utm_medium=bio';
 
-const BENEFITS = [
-    'Des expériences réelles',
+/* Sur UNE ligne chacune, et ce n'est pas du style : `test/components/ig-page`
+   lit ces valeurs dans la source avec `const X = '...'`. Repliees, elles
+   devenaient invisibles au test, qui echouait en disant la constante
+   introuvable — alors que c'est l'assertion d'UTM, la seule qui protege
+   l'attribution, qui ne s'executait plus.
+
+   `utm_content` distingue les deux boutons. Sans lui ils partagent source et
+   medium, donc dans les stats un clic estimation et un clic communaute sont
+   le meme evenement : on sait que le trafic vient de la bio, jamais lequel des
+   deux boutons l'a produit. source et medium ne bougent pas, donc la serie
+   ouverte le 02/12 continue de se grouper comme avant. */
+const ESTIMATION_URL = 'https://www.ouros.health/estimation?utm_source=instagram&utm_medium=bio&utm_content=estimation';
+const COMMUNITY_URL = 'https://communaute.ouros.health/?utm_source=instagram&utm_medium=bio&utm_content=communaute';
+
+/**
+ * LA COPIE EST CELLE DE MAX, mot pour mot, telle qu'il l'a écrite sur la
+ * maquette le 13/12. Deux fautes de frappe corrigées et rien d'autre
+ * (« scientfiiques », et « des meilleurs » qui s'écrit « de meilleurs ») : le
+ * reste de la formulation est un choix, pas une approximation à lisser.
+ *
+ * DES PUCES, PAS DES COCHES. La liste n'énonce pas des bénéfices mais ce que
+ * l'outil te dit, et l'un des points est un risque : une coche devant
+ * « impact négatif potentiel » affirmerait le contraire de la ligne.
+ */
+const ESTIMATION_POINTS = [
+    'Ton poids prédit à 6 mois - basé sur les études scientifiques',
+    "L'évolution de ton muscle (impact négatif potentiel)",
+    'Comment avoir de meilleurs résultats sous GLP-1',
+];
+
+const COMMUNITY_POINTS = [
+    "Des retours d'expérience réels",
     'Tes questions, des réponses',
     'Accompagné à chaque étape',
 ];
 ---
 <Layout
-    title="Max Guérois — Rejoindre la communauté"
-    description="Je partage ce que j'apprends sur les GLP-1, sans filtre. Viens en parler avec des gens qui vivent la même chose."
+    title="Max Guérois — Estimation GLP-1 et communauté"
+    description="Combien tu peux perdre sous GLP-1, et ce que ça fait à ton muscle. Deux minutes, gratuit. Puis viens en parler avec des gens qui vivent la même chose."
     ogUrl="https://maxguerois.com/ig"
     ogImage={`https://maxguerois.com${HERO}`}
     ogImageAlt="Max Guérois, en conversation"
@@ -54,214 +95,355 @@ const BENEFITS = [
     locale="fr"
     standalone
     noindex
-    hideFooter
     emailModal={false}
 >
     <Fragment slot="nav"><span class="ig-nav-void" aria-hidden="true"></span></Fragment>
 
     <main class="ig">
-        <img
-            class="ig-hero"
-            src={HERO}
-            alt="Max Guérois, en conversation"
-            width="1100"
-            height="733"
-        />
+        <div class="ig-head">
+            <img
+                class="ig-hero"
+                src={HERO}
+                alt="Max Guérois, en conversation"
+                width="1100"
+                height="733"
+            />
+            <div class="ig-veil" aria-hidden="true"></div>
+            <div class="ig-head-text">
+                <h1 class="ig-name">Max Guérois</h1>
+                <p class="ig-tagline">Je partage ce que j'apprends sur les GLP-1, sans filtre.</p>
+            </div>
+        </div>
 
         <div class="ig-body">
-            <h1 class="ig-name">Max Guérois</h1>
-            <p class="ig-tagline">Je partage ce que j'apprends sur les GLP-1, sans filtre.</p>
+            <section class="ig-section">
+                <h2 class="ig-section-title">Combien puis-je perdre sous GLP-1&nbsp;?</h2>
+                <p class="ig-section-desc">
+                    Tu te demandes ce qu'un GLP-1 changerait pour toi&nbsp;? Deux minutes
+                    pour un ordre de grandeur.
+                </p>
 
-            <div class="ig-rule" aria-hidden="true"></div>
+                <ul class="ig-list">
+                    {ESTIMATION_POINTS.map((item) => (
+                        <li class="ig-item">
+                            <svg class="ig-dot" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                <circle cx="8" cy="8" r="2.6" fill="currentColor" />
+                            </svg>
+                            <span>{item}</span>
+                        </li>
+                    ))}
+                </ul>
 
-            <p class="ig-pitch">
-                Tu es sous traitement, ou tu te poses des questions&nbsp;? Viens en parler
-                avec des gens qui vivent la même chose.
-            </p>
-
-            <ul class="ig-list">
-                {BENEFITS.map((item) => (
-                    <li class="ig-item">
-                        <svg class="ig-check" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                            <path d="M3 8.5l3 3 7-7" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" />
+                <a class="ig-action ig-action--primary" href={ESTIMATION_URL}>
+                    <span class="ig-action-left">
+                        <svg class="ig-action-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <path d="M3 5.5l4.5 5 3.5-2.5 5 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                            <circle cx="16" cy="14" r="1.9" fill="currentColor" />
                         </svg>
-                        <span>{item}</span>
-                    </li>
-                ))}
-            </ul>
+                        <span class="ig-action-text">
+                            <span class="ig-action-title">Faire mon estimation</span>
+                            <span class="ig-action-sub">Gratuit · 2 min · Résultat immédiat</span>
+                        </span>
+                    </span>
+                    <svg class="ig-action-arrow" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                        <path d="M3 9h11M10 5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </a>
+            </section>
 
-            <div class="ig-spacer" aria-hidden="true"></div>
+            <section class="ig-section">
+                <h2 class="ig-section-title">Communauté GLP-1</h2>
+                <p class="ig-section-desc">
+                    Des gens qui en prennent, qui en ont pris, qui hésitent. Tu lis, tu
+                    demandes, ou tu suis.
+                </p>
+                <!-- SUR SA PROPRE LIGNE, pas au bout du paragraphe : un chiffre
+                     de preuve sociale perd sa force des qu'il se lit comme une
+                     phrase de plus. Isole, il s'attrape sans lire. -->
+                <p class="ig-proof">+800 membres ont déjà rejoint</p>
 
-            <a class="ig-cta" href={COMMUNITY_URL}>
-                <span>Rejoindre la communauté</span>
-                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                    <path d="M3 9h11M10 5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-            </a>
-            <p class="ig-reassure">Gratuit · En français · Sans engagement</p>
+                <ul class="ig-list">
+                    {COMMUNITY_POINTS.map((item) => (
+                        <li class="ig-item">
+                            <svg class="ig-dot" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                                <circle cx="8" cy="8" r="2.6" fill="currentColor" />
+                            </svg>
+                            <span>{item}</span>
+                        </li>
+                    ))}
+                </ul>
 
-            <a class="ig-secondary" href="/ig/quijesuis">
-                <span class="ig-secondary-text">
-                    <span class="ig-secondary-title">Qui je suis</span>
-                    <span class="ig-secondary-sub">Ex-fondateur de Lucis</span>
+                <a class="ig-action ig-action--tinted" href={COMMUNITY_URL}>
+                    <span class="ig-action-left">
+                        <svg class="ig-action-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                            <circle cx="7.6" cy="7.2" r="2.7" stroke="currentColor" stroke-width="1.5" />
+                            <path d="M2.8 16.2c0-2.7 2.2-4.6 4.8-4.6s4.8 1.9 4.8 4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                            <circle cx="14.6" cy="8.4" r="2" stroke="currentColor" stroke-width="1.5" />
+                            <path d="M14.2 12.2c1.9.2 3.3 1.7 3.3 3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                        </svg>
+                        <span class="ig-action-text">
+                            <span class="ig-action-title">Rejoindre la communauté</span>
+                            <span class="ig-action-sub">Gratuit, en français, sans engagement</span>
+                        </span>
+                    </span>
+                    <svg class="ig-action-arrow" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                        <path d="M3 9h11M10 5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                </a>
+            </section>
+
+            <!-- Hors carte, et sans titre de section : ce lien est là pour
+                 vérifier qui parle, pas pour convertir. Lui donner un en-tête le
+                 mettrait au même rang que les deux sections. -->
+            <a class="ig-action ig-action--bare" href="/ig/quijesuis">
+                <span class="ig-action-left">
+                    <svg class="ig-action-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+                        <circle cx="10" cy="7" r="3" stroke="currentColor" stroke-width="1.5" />
+                        <path d="M4.2 16.6c0-3.1 2.6-5.2 5.8-5.2s5.8 2.1 5.8 5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                    </svg>
+                    <span class="ig-action-text">
+                        <span class="ig-action-title">Qui je suis</span>
+                        <span class="ig-action-sub">Entrepreneur dans la santé</span>
+                    </span>
                 </span>
-                <svg width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                <svg class="ig-action-arrow" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                     <path d="M3 9h11M10 5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                 </svg>
             </a>
 
-            <p class="ig-disclaimer">Je ne suis pas médecin. Rien ici n'est un avis médical.</p>
         </div>
+
     </main>
 </Layout>
 
 <script>
     /**
-     * Les deux seuls gestes possibles sur cette page.
+     * Les trois gestes possibles sur cette page.
      *
-     * POURQUOI un evenement explicite plutot que l'autocapture. PostHog capture
+     * POURQUOI des evenements nommes plutot que l'autocapture. PostHog capture
      * deja le clic, mais noye dans `$autocapture` : pour sortir le chiffre il
      * faut filtrer sur un selecteur CSS, qui changera au premier remaniement de
      * la page et emportera la serie avec lui. Un evenement nomme survit au
-     * remaniement. Et c'est LE chiffre de cette page : elle n'existe que pour
-     * le clic vers la communaute, elle est `noindex`, elle n'a pas d'autre
-     * contenu. Sans lui, « combien de gens sont passes du lien en bio a la
-     * communaute » se lit a la main dans l'autocapture, donc ne se lit pas.
+     * remaniement — celui-ci en est la preuve : la page a change de structure,
+     * `ig_cta_clicked` continue de compter la meme chose.
+     *
+     * LE NOM `ig_cta_clicked` RESTE CELUI DE LA COMMUNAUTE, bien qu'elle ne
+     * soit plus le bouton principal. Le renommer casserait la serie ouverte le
+     * 02/12 : on comparerait un avant et un apres sous deux noms, donc on ne
+     * comparerait rien. L'estimation arrive avec son propre nom.
      *
      * `destination` porte l'URL EN ENTIER, UTM compris. Le jour ou le lien en
-     * bio portera une autre campagne, la ventilation sera deja la, sans retour
-     * dans ce fichier.
+     * bio portera une autre campagne, la ventilation sera deja la.
      *
      * Relais vers la file posee par Layout.astro, jamais posthog en direct :
-     * ce module est differe, un clic tres rapide peut le precede, et la file
+     * ce module est differe, un clic tres rapide peut le preceder, et la file
      * est precisement ce qui rattrape ces premieres centaines de millisecondes.
-     * Le meme `if (window.mgTrack)` que PeptidesLanding et NewsletterEmbed.
      *
-     * CE QUI N'EST PAS GARANTI : le clic sur la communaute quitte le site. Le
-     * navigateur peut abandonner une requete en vol pendant qu'il navigue.
-     * posthog-js envoie en `fetch` avec `keepalive` et bascule sur
-     * `sendBeacon` au deliement, ce qui couvre le cas courant, mais un depart
-     * tres rapide sur un reseau lent peut encore perdre l'evenement. Donc ce
-     * compteur est un PLANCHER, pas un decompte exact : il se compare a
-     * lui-meme dans le temps, pas aux inscriptions vues chez Ouros.
+     * CE QUI N'EST PAS GARANTI : ces clics quittent le site. Le navigateur peut
+     * abandonner une requete en vol pendant qu'il navigue. posthog-js envoie en
+     * `fetch` avec `keepalive` et bascule sur `sendBeacon` au deliement, ce qui
+     * couvre le cas courant, mais un depart tres rapide sur un reseau lent peut
+     * encore perdre l'evenement. Ces compteurs sont des PLANCHERS : ils se
+     * comparent a eux-memes dans le temps, pas aux inscriptions vues chez Ouros.
      */
     function track(name, props) {
         if (window.mgTrack) window.mgTrack(name, props);
     }
 
-    var cta = document.querySelector('.ig-cta');
-    if (cta) {
-        cta.addEventListener('click', function () {
-            track('ig_cta_clicked', { destination: cta.getAttribute('href') });
+    function on(selector, name) {
+        var el = document.querySelector(selector);
+        if (!el) return;
+        el.addEventListener('click', function () {
+            track(name, { destination: el.getAttribute('href') });
         });
     }
 
-    var secondary = document.querySelector('.ig-secondary');
-    if (secondary) {
-        secondary.addEventListener('click', function () {
-            track('ig_secondary_clicked');
-        });
-    }
+    on('.ig-action--primary', 'ig_estimation_clicked');
+    on('.ig-action--tinted', 'ig_cta_clicked');
+    on('.ig-action--bare', 'ig_secondary_clicked');
 </script>
 
 <style>
     /* Les seules valeurs non tokenisées de la page vivent ici, nommées une
        fois. Tout le reste tire sur les tokens de global.css, dark mode compris :
-       la page n'a aucune règle [data-theme="dark"], et ne doit pas en gagner. */
+       la page n'a aucune règle [data-theme="dark"], et ne doit pas en gagner.
+
+       DEUX MAQUETTES, UN SEUL JEU DE VARIABLES. `S2.dc.html` est dessinée en
+       390x1148, `W1.dc.html` en 600 de large. Elles ne different pas de mise en
+       page — c'est tout l'interet de W1 — mais chaque mesure y grandit d'un
+       cran. Tout ce qui change entre les deux est une variable, et la seule
+       media query de la page les reecrit en bloc. Une valeur en dur ailleurs
+       qu'ici est un bug : elle ne suivrait pas le passage en 600. */
     .ig {
-        --ig-hero-h: 272px;
-        --ig-gap-item: 9px;
-        --ig-gap-icon: 10px;
-        --ig-rule-gap: 18px;
-        --ig-cta-h: 60px;
-        --ig-secondary-h: 56px;
-
-        --ig-t-name: 32px;
-        --ig-t-pitch: 16px;
-        --ig-t-item: 14px;
-        --ig-t-cta: 17px;
-        --ig-t-secondary: 15px;
-        --ig-t-micro: 12px;
-
+        /* Cadre */
         --ig-card-w: 420px;
+        --ig-hero-h: 330px;
+        --ig-pad-body: 20px var(--sp-6) 40px;
+        --ig-card-pad: 18px var(--sp-4);
+        --ig-card-gap: var(--sp-3);
 
-        display: flex;
-        flex-direction: column;
-        /* svh et non vh : sur iOS la barre d'URL fait mentir vh de ~60px, donc
-           le bouton se retrouvait sous le pli au premier affichage. */
-        min-height: 100vh;
-        min-height: 100svh;
+        /* Identité sur la photo */
+        --ig-t-name: 34px;
+        --ig-t-tag: 13px;
+        --ig-head-bottom: 18px;
+        --ig-tag-w: none;
 
-        /* LA CARTE S'ARRETE ICI. Sans ce plafond, seul `.ig-body` etait borne a
-           420px et la photo, elle, s'etirait a toute la fenetre : a 1440px elle
-           faisait 1440x272 pour une source 1100x733, donc `cover` jetait 75% de
-           la hauteur et coupait la tete de Max. Le texte restait une colonne
-           etroite sous une banniere pleine largeur, ce qui n'etait ni du mobile
-           ni du bureau. Mesure le 02/12 sur le site en production. */
+        /* Sections */
+        --ig-t-section: 26px;
+        --ig-desc-top: var(--sp-2);
+        --ig-t-desc: 15px;
+
+        /* Listes */
+        --ig-list-top: var(--sp-4);
+        --ig-gap-item: 7px;
+        --ig-gap-icon: 10px;
+        --ig-dot: 14px;
+        --ig-dot-top: 3px;
+        --ig-t-item: 13.5px;
+        --ig-lh-item: 1.4;
+
+        /* Actions */
+        --ig-act-top: var(--sp-4);
+        --ig-act-pad: 13px var(--sp-4);
+        --ig-act-pad-primary: 14px var(--sp-4);
+        --ig-act-gap: var(--sp-3);
+        --ig-act-left-gap: var(--sp-3);
+        --ig-icon: 20px;
+        --ig-arrow: 16px;
+        --ig-arrow-primary: 18px;
+        --ig-t-title: 17px;
+        --ig-t-title-sm: 16px;
+        --ig-t-sub: 12px;
+
+
+
+        /* LA CARTE S'ARRETE ICI. Sans ce plafond, seul `.ig-body` etait borne et
+           la photo, elle, s'etirait a toute la fenetre : a 1440px elle faisait
+           1440x330 pour une source 1100x733, donc `cover` jetait les trois
+           quarts de la hauteur et coupait la tete de Max. Mesure le 02/12 sur
+           le site en production. */
         max-width: var(--ig-card-w);
         margin-inline: auto;
+
+        /* PLUS DE RESSORT, PLUS DE 100svh. La page porte maintenant deux
+           sections completes : elle est plus haute qu'un ecran de telephone
+           quoi qu'il arrive, donc elle defile. Un `flex-grow` n'aurait plus
+           rien a distribuer, et `min-height: 100svh` rien a remplir. Ce qui
+           compte desormais n'est plus « tout tient », c'est « le premier bouton
+           est au-dessus du pli » : verifie a 390x844 et a 375x553. */
+    }
+
+    /* ── Le bandeau porte le nom ── */
+
+    .ig-head {
+        position: relative;
     }
 
     /* Le bandeau sort de la gouttière : pleine largeur réelle, pas 390 - 48. */
     .ig-hero {
         display: block;
-        flex: none;
         width: 100%;
         height: var(--ig-hero-h);
         object-fit: cover;
         /* Le visage est dans le HAUT de l'image, vers 22% de sa hauteur. Au
-           centre par defaut, la fenetre de `cover` commencait a 18% et lui
-           rasait le crane des que la photo raccourcissait — ce qui arrive des
-           qu'un ecran passe sous 740px de haut. Ancre plus haut, le visage
-           survit aux deux hauteurs de hero. */
-        object-position: center 28%;
+           centre par defaut, la fenetre de `cover` lui rasait le crane des que
+           la photo raccourcissait. Ancre plus haut, il survit aux trois
+           hauteurs de bandeau. */
+        object-position: center 24%;
         background: var(--bg-subtle);
     }
 
-    .ig-body {
-        display: flex;
-        flex-direction: column;
-        flex-grow: 1;
-        max-width: 420px;
-        width: 100%;
-        margin: 0 auto;
-        /* Le bas prend en plus la zone sure du telephone. Dans le navigateur
-           integre d'Instagram elle vaut 0, une barre d'outils occupant deja le
-           bas ; en plein ecran (Safari, ecran d'accueil) elle vaut la barre
-           d'indicateur, et sans elle la mention legale se glissait dessous. */
-        padding: var(--sp-6);
-        padding-bottom: calc(var(--sp-6) + env(safe-area-inset-bottom, 0px));
+    /* Le voile n'est PAS tokenisé, et c'est voulu : il est posé sur une
+       photographie, pas sur une surface de thème, et le texte qu'il porte est
+       blanc dans les deux thèmes. Un `--bg` qui s'éclaircit en mode clair
+       rendrait ce texte illisible. */
+    .ig-veil {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+            to bottom,
+            rgba(26, 26, 26, 0) 44%,
+            rgba(26, 26, 26, 0.50) 71%,
+            rgba(26, 26, 26, 0.87) 100%
+        );
+    }
+
+    .ig-head-text {
+        position: absolute;
+        left: var(--sp-6);
+        right: var(--sp-6);
+        bottom: var(--ig-head-bottom);
     }
 
     .ig-name {
         font-family: var(--font-display);
         font-weight: 300;
         font-size: var(--ig-t-name);
-        line-height: 1.12;
-        letter-spacing: -0.01em;
+        line-height: 1.06;
+        letter-spacing: -0.015em;
+        color: #ffffff;
     }
 
     .ig-tagline {
-        margin-top: var(--sp-1);
-        font-size: var(--ig-t-item);
+        margin-top: 6px;
+        max-width: var(--ig-tag-w);
+        font-size: var(--ig-t-tag);
         line-height: 1.5;
-        color: var(--text-tertiary);
+        color: #f0ece6;
     }
 
-    .ig-rule {
-        height: 1px;
-        background: var(--border);
-        margin: var(--ig-rule-gap) 0;
+    /* ── Le corps ── */
+
+    .ig-body {
+        padding: var(--ig-pad-body);
     }
 
-    .ig-pitch {
-        font-size: var(--ig-t-pitch);
+    /* UNE SECTION EST UNE CARTE. La maquette la voulait blanche sur le crème ;
+       en jetons, `--bg-subtle` est la seule surface qui se distingue du fond
+       dans LES DEUX thèmes (plus sombre en clair, plus claire en sombre). Un
+       `#ffffff` figé aurait donné une carte blanche sur une page presque noire.
+       Le cadre d'un pixel fait le reste du travail. */
+    .ig-section {
+        padding: var(--ig-card-pad);
+        background: var(--bg-subtle);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+    }
+
+    .ig-section + .ig-section {
+        margin-top: var(--ig-card-gap);
+    }
+
+    .ig-section-title {
+        font-family: var(--font-display);
+        font-weight: 300;
+        font-size: var(--ig-t-section);
+        line-height: 1.15;
+        letter-spacing: -0.01em;
+    }
+
+    .ig-section-desc {
+        margin-top: var(--ig-desc-top);
+        font-size: var(--ig-t-desc);
         line-height: 1.6;
+    }
+
+    /* LA COULEUR NE PORTE PAS L'EMPHASE ICI, LA GRAISSE LA PORTE. L'ambre
+       aurait ete le reflexe, mais `--accent` donne 2,6:1 sur la carte en mode
+       clair et l'ambre sombre 3,3:1 sur la carte en mode sombre : aucun des
+       deux ne passe le seuil d'un TEXTE dans les deux themes. Le jeton de
+       texte, lui, donne 15,6:1 et 14:1, et le 500 suffit a detacher la ligne
+       du paragraphe au-dessus. */
+    .ig-proof {
+        margin-top: var(--sp-2);
+        font-size: var(--ig-t-item);
+        font-weight: 500;
+        line-height: 1.4;
     }
 
     .ig-list {
         list-style: none;
-        margin-top: var(--sp-4);
+        margin-top: var(--ig-list-top);
         display: flex;
         flex-direction: column;
         gap: var(--ig-gap-item);
@@ -269,145 +451,227 @@ const BENEFITS = [
 
     .ig-item {
         display: flex;
-        align-items: center;
+        align-items: flex-start;
         gap: var(--ig-gap-icon);
         font-size: var(--ig-t-item);
-        line-height: 1.4;
+        line-height: var(--ig-lh-item);
         color: var(--text-secondary);
     }
 
-    .ig-check {
+    .ig-dot {
         flex: none;
+        width: var(--ig-dot);
+        height: var(--ig-dot);
+        margin-top: var(--ig-dot-top);
         color: var(--accent);
     }
 
-    /* Pousse la conversion en bas de l'écran sur un grand téléphone, et ne
-       coûte rien sur un petit : la page grandit alors naturellement. */
-    .ig-spacer {
-        flex-grow: 1;
-        min-height: var(--sp-8);
-    }
+    /* ── Un seul gabarit pour les trois actions ──
+       Texte calé à gauche, icône devant, titre puis sous-titre DANS le bouton,
+       flèche à droite. Seules la surface et la taille du titre disent lequel
+       est le principal. La ligne « Gratuit, 2 min » n'est pas une légende sous
+       le bouton : elle est dedans, ce qui supprime un bloc et rend les trois
+       comparables d'un coup d'œil. */
 
-    .ig-cta {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: var(--ig-gap-icon);
-        min-height: var(--ig-cta-h);
-        padding: var(--sp-4) var(--sp-6);
-        background: var(--accent);
-        border-radius: var(--radius-lg);
-        text-decoration: none;
-        /* Near-black, en clair COMME en sombre. Le blanc sur l'ambre tombe a
-           2,6:1 : illisible, mesure faite. Ne pas repasser en var(--text), qui
-           s'eclaircit en mode sombre alors que le fond, lui, reste ambre. */
-        color: #1a1a1a;
-        font-size: var(--ig-t-cta);
-        font-weight: 500;
-        line-height: 1.2;
-        transition: opacity var(--duration-short) ease;
-    }
-
-    .ig-cta svg { flex: none; }
-    .ig-cta:hover { opacity: 0.88; }
-
-    .ig-reassure {
-        margin-top: var(--sp-2);
-        font-size: var(--ig-t-micro);
-        line-height: 1.4;
-        color: var(--text-tertiary);
-        text-align: center;
-    }
-
-    .ig-secondary {
-        margin-top: var(--sp-3);
+    .ig-action {
+        margin-top: var(--ig-act-top);
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: var(--sp-3);
-        min-height: var(--ig-secondary-h);
-        padding: var(--sp-3) var(--sp-4);
-        border: 1px solid var(--border);
+        gap: var(--ig-act-gap);
+        padding: var(--ig-act-pad);
         border-radius: var(--radius-lg);
         text-decoration: none;
         color: var(--text);
-        transition: background-color var(--duration-short) ease;
+        transition:
+            opacity var(--duration-short) ease,
+            background-color var(--duration-short) ease;
     }
 
-    .ig-secondary:hover { background: var(--hover-bg); }
-    .ig-secondary svg { flex: none; color: var(--text-tertiary); }
+    .ig-action-left {
+        display: flex;
+        align-items: center;
+        gap: var(--ig-act-left-gap);
+        flex-grow: 1;
+        min-width: 0;
+    }
 
-    .ig-secondary-text {
+    .ig-action-icon {
+        flex: none;
+        width: var(--ig-icon);
+        height: var(--ig-icon);
+        /* Plus sombre que `--accent` : l'ambre de marque donne 2,6:1 sur une
+           surface claire, sous le seuil de 3:1 d'un pictogramme. */
+        color: #8a6224;
+    }
+
+    .ig-action-text {
         display: flex;
         flex-direction: column;
-        gap: 2px;
+        gap: 3px;
+        min-width: 0;
     }
 
-    .ig-secondary-title {
-        font-size: var(--ig-t-secondary);
+    .ig-action-title {
+        font-size: var(--ig-t-title-sm);
         font-weight: 500;
         line-height: 1.3;
     }
 
-    .ig-secondary-sub {
-        font-size: var(--ig-t-micro);
-        line-height: 1.3;
+    .ig-action-sub {
+        font-size: var(--ig-t-sub);
+        line-height: 1.35;
+        color: var(--text-secondary);
+    }
+
+    .ig-action-arrow {
+        flex: none;
+        width: var(--ig-arrow);
+        height: var(--ig-arrow);
         color: var(--text-tertiary);
     }
 
-    /* La maquette est dessinee en 390 x 844, la taille d'un iPhone courant, ou
-       la page tient juste. Sur un ecran de la generation SE (667px de haut) la
-       meme page depasse de pres de 200px et la conversion tombe sous le pli.
-       Le bandeau est ce qui coute le plus cher par pixel d'information : il
-       maigrit la, et seulement la. Les iPhone recents gardent le 272 valide. */
-    /* AU-DELA DE LA LARGEUR DE LA CARTE, le plein ecran n'a plus de sens : la
-       carte ne peut plus grandir, donc l'etirer verticalement sur 100svh la
-       transformait en bande etroite collee en haut d'une fenetre vide, avec le
-       bouton rejete tout en bas par le ressort. Ici elle reprend la hauteur de
-       son contenu et devient ce qu'elle est : une carte posee sur la page. Le
-       cadre et le coin arrondi disent que c'est voulu. Mobile n'y touche pas,
-       la carte y reste bord a bord. */
+    /* LE BOUTON PRINCIPAL S'INVERSE AVEC LE THEME. Fond `--text`, contenu
+       `--bg` : en clair, near-black sur crème, donc l'objet le plus sombre de
+       l'écran ; en sombre, crème sur near-black, donc le plus clair. Dans les
+       deux cas c'est le plus contrasté, et c'est lui qu'on regarde en premier.
+       Un `#1a1a1a` figé aurait disparu sur le fond sombre, et un sous-titre
+       ambré y serait tombé à 1,9:1. */
+    .ig-action--primary {
+        padding: var(--ig-act-pad-primary);
+        background: var(--text);
+        color: var(--bg);
+    }
+
+    .ig-action--primary .ig-action-title { font-size: var(--ig-t-title); }
+    .ig-action--primary .ig-action-icon { color: inherit; }
+
+    .ig-action--primary .ig-action-arrow {
+        width: var(--ig-arrow-primary);
+        height: var(--ig-arrow-primary);
+        color: inherit;
+    }
+
+    /* Le sous-titre doit s'éteindre SANS quitter le bouton. Un gris fixe
+       marcherait en clair et pas en sombre, donc on mélange les deux jetons du
+       bouton lui-même : il suit l'inversion tout seul. La première déclaration
+       est le repli des navigateurs sans color-mix. */
+    .ig-action--primary .ig-action-sub {
+        color: #b8b6b2;
+        color: color-mix(in srgb, var(--bg) 70%, var(--text));
+    }
+
+    .ig-action--primary:hover { opacity: 0.88; }
+
+    /* DANS une carte, le bouton secondaire ne peut pas être une carte bordée de
+       plus : la boîte dans la boîte est le défaut classique de ce motif. Il
+       prend l'ambre très clair, qui se décline dans les deux thèmes. */
+    .ig-action--tinted {
+        background: var(--accent-light);
+    }
+
+    .ig-action--tinted:hover { background: var(--accent-mid); }
+
+    /* Hors carte : là, la bordure est ce qui fait l'objet. */
+    .ig-action--bare {
+        border: 1px solid var(--border);
+    }
+
+    .ig-action--bare:hover { background: var(--hover-bg); }
+
+    /* PAS DE PIED DE PAGE PROPRE A CETTE PAGE : elle reprend celui du site.
+       Elle passait `hideFooter` depuis le 02/12, pour ne pas ajouter de sorties
+       a une page faite pour deux entrees — ce pied de page porte trois reseaux,
+       un email, la newsletter et la bascule de theme. Max l'a tranche le 13/12 :
+       mieux vaut le vrai pied de page du site qu'un pied de page invente ici.
+
+       CE QUE CA REGLE AU PASSAGE : il porte deja sa propre mention (« je ne
+       vends aucun traitement et je ne prescris rien… ») et le copyright, donc
+       la mention que cette page portait en double a disparu. Le corps garde
+       juste un bas genereux pour ne pas coller au filet du pied de page.
+
+       `standalone` continue d'y supprimer la bascule de langue : la page n'a
+       pas de jumelle, et le lien pointerait sur elle-meme. */
+
+    /* ── W1 : LA MEME PAGE, UNE COLONNE PLUS LARGE ──
+       Pas une seconde mise en page : la meme, d'un cran plus grande. 420 -> 600,
+       et chaque mesure dessinee dans `W1.dc.html` est reecrite ici. C'est le
+       seul endroit de la page ou un ecran large est traite, et il ne contient
+       que des variables, plus la bordure qui fait de la colonne une carte.
+
+       POURQUOI 600 ET PAS LA FENETRE : a 15px, une ligne de 600 moins les
+       gouttieres fait deja 75 caracteres, le haut de la fourchette lisible.
+       Au-dela l'oeil perd le debut de la ligne suivante. Le fond vide de part
+       et d'autre est le prix d'une seule hierarchie a maintenir, et sur un lien
+       de bio Instagram le bureau n'est pas le public. */
     @media (min-width: 480px) {
         .ig {
-            min-height: 0;
-            margin-block: var(--sp-12);
+            --ig-card-w: 600px;
+            --ig-hero-h: 340px;
+            --ig-pad-body: var(--sp-6) var(--sp-6) 56px;
+            --ig-card-pad: var(--sp-6);
+            --ig-card-gap: var(--sp-4);
+
+            --ig-t-name: 36px;
+            --ig-t-tag: 15px;
+            --ig-head-bottom: 20px;
+            --ig-tag-w: 380px;
+
+            --ig-t-section: 27px;
+            --ig-desc-top: 9px;
+
+            --ig-list-top: var(--sp-4);
+            --ig-gap-item: var(--sp-2);
+            --ig-gap-icon: 11px;
+            --ig-dot: 15px;
+            --ig-dot-top: 4px;
+            --ig-t-item: 14px;
+            --ig-lh-item: 1.45;
+
+            --ig-act-top: 18px;
+            --ig-act-pad: 14px 18px;
+            --ig-act-pad-primary: 15px 18px;
+            --ig-act-gap: 14px;
+            --ig-act-left-gap: 13px;
+            --ig-icon: 21px;
+            --ig-arrow: 18px;
+            --ig-arrow-primary: 18px;
+            --ig-t-title: 18px;
+            --ig-t-sub: 12.5px;
+
+
+            /* La colonne devient une carte posée sur la page : le cadre et le
+               coin arrondi disent que le fond vide autour est voulu. Mobile n'y
+               touche pas, la carte y reste bord à bord. */
+            margin-block: var(--sp-8);
             border: 1px solid var(--border);
             border-radius: var(--radius-lg);
             /* La photo est le haut de la carte : sans cette ligne ses angles
-               depassaient le rayon du cadre. */
+               dépassaient le rayon du cadre. */
             overflow: hidden;
         }
-    }
 
-    @media (max-height: 740px) {
-        .ig {
-            --ig-hero-h: 180px;
-            --ig-rule-gap: var(--sp-3);
+        /* La gouttière du nom suit celle du corps. */
+        .ig-head-text {
+            left: var(--sp-6);
+            right: var(--sp-6);
         }
-
-        /* PAS zero. A zero, le ressort n'ayant plus rien a distribuer sur un
-           ecran court, le bouton venait se coller sous la derniere ligne de la
-           liste : zero pixel entre les deux, mesure dans le navigateur
-           d'Instagram le 02/12. Un plancher garde l'action detachee du texte
-           qui la precede, meme quand la page deborde. */
-        .ig-spacer { min-height: var(--sp-4); }
     }
 
-    /* Ces 16px retrouves se paient sur le bandeau, pas sur la conversion. Sous
-       620px de haut (un iPhone SE dans le navigateur d'Instagram : 553px
-       utiles), le plancher du ressort poussait le bouton 3px sous le pli. Le
-       bandeau maigrit de 30px, le bouton repasse dessus avec de la marge. */
-    @media (max-height: 620px) {
-        .ig { --ig-hero-h: 150px; }
+    /* La page défile de toute façon : ce que ces paliers achètent n'est plus
+       « tout tient », c'est de remonter le premier bouton au-dessus du pli sur
+       un téléphone court. Le bandeau est ce qui coûte le plus cher par pixel
+       d'information : il maigrit là, et seulement là. */
+    /* BORNEES A L'ETROIT, et c'est un correctif, pas un detail : sans
+       `max-width`, un portable en 1280x720 — ecran large mais court — tombait
+       dans ce palier et perdait 80px de bandeau pour rien, puisque la colonne y
+       fait 600 et defile de toute facon. Ces paliers ne parlent qu'au
+       telephone. */
+    @media (max-width: 479px) and (max-height: 740px) {
+        .ig { --ig-hero-h: 260px; }
     }
 
-    /* Le pied de page du site est supprime ici (`hideFooter`), donc la mention
-       doit vivre sur la page elle-meme : elle ne disparait pas avec lui. */
-    .ig-disclaimer {
-        margin-top: var(--sp-3);
-        font-size: var(--ig-t-micro);
-        line-height: 1.4;
-        color: var(--text-tertiary);
-        text-align: center;
+    @media (max-width: 479px) and (max-height: 620px) {
+        .ig { --ig-hero-h: 220px; }
     }
 </style>
