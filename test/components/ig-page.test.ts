@@ -75,23 +75,29 @@ function jpegSize(path: string): { width: number; height: number } {
 }
 
 describe('/ig — la page bio Instagram', () => {
-    it("envoie vers la communaute avec l'UTM exact, et rien d'autre", () => {
-        expect(constant('COMMUNITY_URL')).toBe(
-            'https://communaute.ouros.health/?utm_source=instagram&utm_medium=bio&utm_content=communaute',
+    it("envoie vers le scan avec l'UTM exact, et rien d'autre", () => {
+        expect(constant('SCAN_URL')).toBe(
+            'https://www.ouros.health/?utm_source=instagram&utm_medium=bio&utm_content=scan',
         );
         // Et c'est bien CETTE constante que porte le bouton, pas une URL ecrite
         // a cote : sans cette ligne, la precedente garderait une valeur morte.
-        expect(page).toContain('class="ig-action ig-action--tinted" href={COMMUNITY_URL}');
+        expect(page).toContain(
+            'class="ig-action ig-action--tinted ig-action--scan" href={SCAN_URL}',
+        );
     });
 
-    it("envoie vers l'estimation avec le meme UTM exact", () => {
-        // L'estimation est devenue LA conversion de la page le 13/12. Son UTM
-        // compte donc autant que celui de la communaute, et pour la meme
-        // raison : une faute passe la CI et vide l'attribution en silence.
-        expect(constant('ESTIMATION_URL')).toBe(
-            'https://www.ouros.health/estimation?utm_source=instagram&utm_medium=bio&utm_content=estimation',
+    it("envoie vers la bonne fiche App Store, avec son jeton de campagne", () => {
+        // L'ID EST LE CONTRAT. Une faute d'un chiffre ne casse rien a la CI et
+        // envoie tout le trafic de la bio sur une fiche qui n'est pas la notre,
+        // ou sur une page d'erreur de l'App Store. Verifie le 21/12 via
+        // l'API iTunes : id6768984220, « Ouros health », editeur dont le site
+        // declare est www.ouros.health/scan.
+        expect(constant('APP_URL')).toBe(
+            'https://apps.apple.com/fr/app/ouros-health/id6768984220?ct=instagram-bio&utm_source=instagram&utm_medium=bio&utm_content=app',
         );
-        expect(page).toContain('class="ig-action ig-action--primary" href={ESTIMATION_URL}');
+        expect(page).toContain(
+            'class="ig-action ig-action--tinted ig-action--app" href={APP_URL}',
+        );
     });
 
     it('pointe le second lien sur la landing re-sluguee, pas sur la 301', () => {
@@ -107,19 +113,21 @@ describe('/ig — la page bio Instagram', () => {
         // Un evenement NOMME, parce que ce sont les seuls chiffres de cette
         // page et que l'alternative — filtrer `$autocapture` sur un selecteur
         // CSS — meurt au premier remaniement, en emportant la serie.
-        expect(page).toContain("on('.ig-action--primary', 'ig_estimation_clicked')");
-        expect(page).toContain("on('.ig-action--tinted', 'ig_cta_clicked')");
+        expect(page).toContain("on('.ig-action--scan', 'ig_scan_clicked')");
+        expect(page).toContain("on('.ig-action--app', 'ig_app_clicked')");
         expect(page).toContain("on('.ig-action--bare', 'ig_secondary_clicked')");
     });
 
-    it("garde a la communaute le nom d'evenement ouvert le 02/12", () => {
-        // La communaute n'est plus le bouton principal, mais renommer son
-        // evenement casserait la serie : on comparerait un avant et un apres
-        // sous deux noms, donc on ne comparerait rien. C'est le seul interet
-        // d'un evenement nomme, et il se perd si on le renomme au premier
-        // remaniement — celui-ci en est le test.
-        expect(page).not.toContain('ig_community_clicked');
-        expect(page).toContain('ig_cta_clicked');
+    it("n'accroche aucun evenement sur la classe que les deux boutons partagent", () => {
+        // LE PIEGE DU JOUR OU LES DEUX BOUTONS SONT PASSES A LA MEME COULEUR.
+        // `on()` fait un `querySelector`, qui ne rend que le PREMIER element :
+        // accroche sur `.ig-action--tinted`, l'evenement ne compterait que le
+        // scan, et le clic vers l'app ne remonterait jamais. Rien ne le
+        // signalerait — pas une erreur, juste un compteur a zero. Les classes
+        // de destination existent pour ca.
+        expect(page).not.toContain("on('.ig-action--tinted'");
+        expect(page).toContain('ig-action--scan');
+        expect(page).toContain('ig-action--app');
     });
 
     it('passe par la file de Layout, jamais par posthog en direct', () => {
@@ -146,21 +154,57 @@ describe('/ig — la page bio Instagram', () => {
         expect(page).toContain('object-position: center 24%;');
     });
 
-    it("n'invente pas un bouton principal fige en noir", () => {
-        // LE PIEGE DE CETTE PAGE. La maquette montre un bouton noir, et le
-        // reflexe est de l'ecrire `background: #1a1a1a`. En mode sombre, la
-        // page passe a #0f0e0c : un bouton noir y devient invisible, et un
-        // sous-titre ambre dessus tombe a 1,9:1. Le fond doit donc etre le
-        // jeton de texte, qui s'inverse avec le theme. Mesure dans les deux
-        // themes le 13/12 : 16,5:1 en clair, 15,2:1 en sombre.
-        expect(page).toContain('.ig-action--primary {');
-        expect(page).toMatch(/\.ig-action--primary \{[^}]*background: var\(--text\);/);
-        expect(page).toMatch(/\.ig-action--primary \{[^}]*color: var\(--bg\);/);
+    it("ne fige aucune couleur de bouton, et ne gagne pas de regle de theme", () => {
+        // LE PIEGE DE CETTE PAGE. Le reflexe, devant une maquette, est d'ecrire
+        // la couleur vue : `background: #f5ece0`. En mode sombre la carte passe
+        // a #1a1815, et un bouton creme fige y deviendrait une tache claire sur
+        // fond sombre au lieu d'une teinte. `--accent-light` est une
+        // transparence ambree : elle se pose sur le fond de carte quel qu'il
+        // soit, donc elle suit le theme toute seule.
+        expect(page).toMatch(/\.ig-action--tinted \{[^}]*background: var\(--accent-light\);/);
+        expect(page).not.toContain('background: #f5ece0');
         // Et la page ne gagne aucune REGLE de theme pour s'en sortir. On vise
         // le selecteur suivi de son accolade, pas la chaine : les commentaires
         // de la page citent le nom du selecteur, et une recherche litterale se
         // declenchait dessus.
         expect(page).not.toMatch(/\[data-theme="dark"\]\s*\{/);
+    });
+
+    it("sort la legende du bouton, au lieu de la laisser dedans", () => {
+        // Le bouton ne porte que son titre depuis le 21/12. Un `ig-action-sub`
+        // qui reapparait, c'est la legende revenue dans la surface cliquable —
+        // le bouton redevient un bloc a deux etages, et la regle se perd sans
+        // que rien ne casse.
+        expect(page).not.toContain('ig-action-sub');
+        expect(page).toMatch(/\.ig-action-note \{[^}]*text-align: center;/);
+        // Les trois : le scan, l'app, et « Qui je suis ». Si une seule
+        // disparait, la page garde deux regles au lieu d'une.
+        expect(page.match(/class="ig-action-note"/g)).toHaveLength(3);
+    });
+
+    it("fait suivre le theme a l'icone et a la fleche, sans regle de theme", () => {
+        // Les deux boutons ayant la meme couleur, l'icone et la fleche sont
+        // tout ce qui reste pour dire « cliquable ». Un ambre fige reglait le
+        // mode clair et tombait a 2,64:1 sur la carte sombre ; la fleche en
+        // `--text-tertiary` seul tombait a 2,5:1. Melanges au jeton de texte,
+        // les deux se retournent avec le theme : 3,83:1 et 4,55:1 en clair,
+        // 7,64:1 et 5,32:1 en sombre, pour un seuil de 3:1.
+        expect(page).toMatch(
+            /\.ig-action-icon \{[^}]*color: color-mix\(in srgb, var\(--accent\) 70%, var\(--text\)\);/,
+        );
+        expect(page).toMatch(
+            /\.ig-action-arrow \{[^}]*color: color-mix\(in srgb, var\(--text\) 62%, transparent\);/,
+        );
+        // Le repli des navigateurs sans color-mix reste DEVANT, sinon la
+        // declaration moderne serait ecrasee par l'ancienne.
+        expect(page).toMatch(/color: #8a6224;\s*\n\s*color: color-mix/);
+    });
+
+    it("marque l'etat presse, et pas seulement le survol", () => {
+        // Le bouton ambre ne se detache de sa carte qu'a 1,17:1. Sur un
+        // telephone il n'y a pas de survol, et le doigt masque la moitie de la
+        // surface : sans `:active`, l'appui ne produit AUCUN retour visuel.
+        expect(page).toContain('.ig-action--tinted:active');
     });
 
     it('elargit la colonne au lieu de dessiner une seconde page', () => {
