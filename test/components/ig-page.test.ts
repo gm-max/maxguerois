@@ -33,6 +33,27 @@ import { describe, expect, it } from 'vitest';
 
 const ROOT = resolve(__dirname, '../..');
 const page = readFileSync(resolve(ROOT, 'src/pages/ig.astro'), 'utf8');
+const tokens = readFileSync(resolve(ROOT, 'public/styles/global.css'), 'utf8');
+
+/** Luminance relative d'un `#rrggbb`, au sens WCAG. */
+function luminance(hex: string): number {
+    const c = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255);
+    const l = c.map((v) => (v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)));
+    return 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2];
+}
+
+/**
+ * Valeur d'un jeton dans global.css, par theme. Le bloc clair est `:root`, le
+ * bloc sombre `[data-theme="dark"]` : on coupe au second pour ne pas lire la
+ * valeur claire quand on demande la sombre.
+ */
+function token(name: string, theme: 'light' | 'dark'): string {
+    const coupe = tokens.indexOf('[data-theme="dark"]');
+    const bloc = theme === 'light' ? tokens.slice(0, coupe) : tokens.slice(coupe);
+    const m = bloc.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`));
+    if (!m) throw new Error(`--${name} introuvable dans le theme ${theme}`);
+    return m[1];
+}
 
 /** Valeur d'un `const X = '...'` en tete de la page. */
 function constant(name: string): string {
@@ -198,6 +219,35 @@ describe('/ig — la page bio Instagram', () => {
         // Le repli des navigateurs sans color-mix reste DEVANT, sinon la
         // declaration moderne serait ecrasee par l'ancienne.
         expect(page).toMatch(/color: #8a6224;\s*\n\s*color: color-mix/);
+    });
+
+    it('pose les cartes SUR la page, dans les deux themes', () => {
+        // LE PIEGE QUE CE TEST GARDE. `--bg-subtle` semble etre la surface de
+        // carte evidente, et elle se distingue bien du fond — mais PAS DANS LE
+        // MEME SENS : plus sombre que la page en clair, plus claire en sombre.
+        // Une carte qui l'utilise est donc creusee dans un theme et surelevee
+        // dans l'autre. Sur cette page, en clair, ca donnait deux cartes
+        // enfoncees sous un bouton « Qui je suis » reste a la couleur de la
+        // page, donc plus clair qu'elles : les surfaces disaient le contraire
+        // de la hierarchie du contenu.
+        expect(page).toMatch(/\.ig-section \{[^}]*background: var\(--surface-raised\);/);
+        expect(page).toMatch(/\.ig-action--bare \{[^}]*background: var\(--surface-raised\);/);
+        expect(page).not.toMatch(/\.ig-section \{[^}]*background: var\(--bg-subtle\);/);
+    });
+
+    it('garde --surface-raised plus claire que la page dans les deux themes', () => {
+        // Le contrat du jeton, et la seule chose qui rend le test precedent
+        // utile : s'il virait plus sombre que `--bg` dans un theme, la page
+        // pointerait sagement sur un jeton qui ferait exactement le defaut
+        // qu'il est cense corriger.
+        for (const theme of ['light', 'dark'] as const) {
+            expect(
+                luminance(token('surface-raised', theme)),
+                `--surface-raised doit etre plus claire que --bg en ${theme}`,
+            ).toBeGreaterThan(luminance(token('bg', theme)));
+        }
+        // Et en clair c'est le blanc pur : le seul cran au-dessus du creme.
+        expect(token('surface-raised', 'light')).toBe('#ffffff');
     });
 
     it("marque l'etat presse, et pas seulement le survol", () => {

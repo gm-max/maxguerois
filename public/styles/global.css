@@ -12,6 +12,14 @@
     --bg: #faf9f7;
     --bg-subtle: #f4f2ee;
     --border: #e8e6e1;
+    /* UNE SURFACE POSEE SUR LA PAGE, toujours PLUS CLAIRE qu'elle. C'est ce
+       qui manquait : `--bg-subtle` est plus SOMBRE que `--bg` en clair et plus
+       CLAIRE en sombre, donc une carte qui l'utilise est creusee dans un theme
+       et surelevee dans l'autre. `--surface-raised` tient la meme lecture des
+       deux cotes. En clair c'est le blanc pur, le seul cran au-dessus du creme
+       de la page ; en sombre c'est la valeur de `--bg-subtle`, qui y joue deja
+       ce role. */
+    --surface-raised: #ffffff;
 
     /* Accent — amber. See DESIGN.md for rationale. */
     --accent: #c4934a;
@@ -63,6 +71,7 @@
     --bg: #0f0e0c;
     --bg-subtle: #1a1815;
     --border: #2a2720;
+    --surface-raised: #1a1815;
 
     --accent: #d4a55e;
     --accent-light: rgba(212, 165, 94, 0.12);

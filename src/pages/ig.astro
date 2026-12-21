@@ -425,14 +425,19 @@ const APP_POINTS = [
         padding: var(--ig-pad-body);
     }
 
-    /* UNE SECTION EST UNE CARTE. La maquette la voulait blanche sur le crème ;
-       en jetons, `--bg-subtle` est la seule surface qui se distingue du fond
-       dans LES DEUX thèmes (plus sombre en clair, plus claire en sombre). Un
-       `#ffffff` figé aurait donné une carte blanche sur une page presque noire.
-       Le cadre d'un pixel fait le reste du travail. */
+    /* UNE SECTION EST UNE CARTE BLANCHE, comme la maquette la voulait. Elle
+       tirait jusqu'ici sur `--bg-subtle`, faute de mieux — mais ce jeton est
+       plus SOMBRE que la page en clair et plus CLAIR en sombre, donc la carte
+       etait creusee d'un cote et surelevee de l'autre. Le lecteur voyait, en
+       clair, deux cartes legerement enfoncees sous un bouton « Qui je suis »
+       reste a la couleur de la page, donc plus clair qu'elles : la hierarchie
+       des surfaces disait le contraire de celle du contenu.
+       `--surface-raised` nomme ce qui manquait — toujours un cran AU-DESSUS de
+       la page — et vaut le blanc pur en clair, la valeur de `--bg-subtle` en
+       sombre, ou elle joue deja ce role. Le cadre d'un pixel fait le reste. */
     .ig-section {
         padding: var(--ig-card-pad);
-        background: var(--bg-subtle);
+        background: var(--surface-raised);
         border: 1px solid var(--border);
         border-radius: 16px;
     }
@@ -607,8 +612,12 @@ const APP_POINTS = [
         height: var(--ig-arrow-primary);
     }
 
-    /* Hors carte : là, la bordure est ce qui fait l'objet. */
+    /* Hors carte, mais sur la meme surface que les deux cartes : il est pose
+       sur la page comme elles, pas creuse dedans. La bordure, elle, reste ce
+       qui le distingue — c'est elle qui dit qu'il est d'un rang en dessous,
+       la ou les deux autres ont un titre et une liste. */
     .ig-action--bare {
+        background: var(--surface-raised);
         border: 1px solid var(--border);
     }
 
