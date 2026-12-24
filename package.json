@@ -21,10 +21,16 @@
     "defu": "^6.1.5"
   },
   "overrides": {
-    "esbuild": "^0.28.1"
+    "esbuild": "^0.28.1",
+    "css-select": {
+      "domutils": "4.1.0"
+    },
+    "astro": {
+      "sharp": "0.35.5"
+    }
   },
   "devDependencies": {
-    "happy-dom": "^20.11.8",
+    "happy-dom": "^21.0.4",
     "vitest": "^4.1.11"
   }
 }
