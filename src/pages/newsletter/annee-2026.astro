@@ -153,6 +153,10 @@ const contactHref = 'mailto:hi@maxguerois.com?subject=Your%202026';
     .year-points li + li { margin-top: var(--sp-2); }
     .year-figure { margin: var(--sp-8) 0; }
     .year-figure img { width: 100%; height: auto; display: block; border-radius: var(--radius-lg); }
+    /* Sur ordinateur, une photo seule en portrait ne doit pas remplir tout l'écran. */
+    @media (min-width: 640px) {
+        .year-figure img { width: auto; max-width: 100%; max-height: 480px; margin: 0 auto; }
+    }
     /* Largeurs proportionnelles aux formats : les deux images ont la même hauteur. */
     .year-pair { display: flex; align-items: flex-start; gap: var(--sp-3); margin: var(--sp-8) 0; }
     .year-pair figure { margin: 0; min-width: 0; }
