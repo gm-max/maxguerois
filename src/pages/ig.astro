@@ -2,41 +2,54 @@
 /**
  * /ig — le lien en bio Instagram.
  *
- * DEUX ACTIONS, PLUS UNE. L'abonnement Ouros Scan passe devant l'app : il
- * répond à la question que les gens se posent AVANT de vouloir en parler,
- * « est-ce que je perds du muscle ». L'app et sa communauté suivent, en
- * seconde section. « Qui je suis » ferme la page.
+ * UNE LISTE DE QUATRE LIENS, UN SEUL GABARIT. Plus de sections, plus de
+ * puces, plus de légendes centrées : chaque destination est une ligne, avec
+ * son titre et une phrase qui dit ce qu'on y trouve.
  *
- * Maquette validée : artboard `project/A1.dc.html` du canvas de design privé
- * (le 21/12, après E1 à E4 sur la seule question de la couleur des boutons).
+ * Maquette validée : artboard `project/F.dc.html` du canvas de design privé
+ * (le 31/12, après L1-L2-L3 sur la structure puis B1-B2-B3 sur le bouton).
  *
- * Les choix qui méritent d'être écrits :
+ * POURQUOI LA PAGE MAIGRIT. L'objectif est d'envoyer plus de monde sur
+ * ouros.health. Les six puces que portait la version du 21/12 se lisaient
+ * avant le clic, pas après : chaque ligne lue est une occasion de partir, et
+ * elles repoussaient le dernier lien à 827px. Ici le dernier lien tombe à
+ * 682px et la page entière, pied de page compris, fait 983px au lieu de 1151.
  *
- * 1. `standalone` — la page est hors du miroir FR/EN. Sans lui, hreflang
- *    annoncerait une jumelle `/fr/ig` qui n'existe pas, et le script de
- *    détection de langue renverrait tout visiteur francophone — c'est-à-dire
- *    le public visé — vers un 404.
- * 2. Pas de navbar : le slot `nav` est remplacé par du vide. Une barre de
- *    navigation ajoute des liens concurrents en haut d'une page qui n'en veut
- *    pas, et son `position: fixed` passerait sur le bandeau photo.
- * 3. LE NOM EST SUR LA PHOTO, pas sous elle. Ça rend au corps de page les
- *    117px que le bloc d'identité occupait, et sur une page qui porte
- *    maintenant deux sections complètes, ces pixels décident de ce qui est
- *    visible avant le premier scroll.
- * 4. SÉPARÉES PAR LA SURFACE, PAS PAR UN TRAIT. Chaque section est une carte
- *    posée sur le fond de page. Le filet n'a plus rien à séparer, il saute.
- * 5. LES DEUX BOUTONS ONT LA MÊME COULEUR, l'ambre très clair. Le noir du
- *    bouton principal datait d'une page à une seule conversion ; les deux
- *    offres étant maintenant chacune dans sa carte, jamais côte à côte, la
- *    couleur répétait une hiérarchie que l'ordre de lecture porte déjà, et
- *    elle mettait le poids visuel sur l'offre payante. Ce qui se déplace : le
- *    contraste ne porte plus la hiérarchie, la carte le fait. Ce qu'il faut
- *    surveiller : un bouton ambre se détache de sa carte à 1,17:1 là où le
- *    noir donnait 17,4:1, donc le libellé, l'icône et la flèche portent seuls
- *    le signal « cliquable », et l'état pressé doit être franc.
- * 6. LE BOUTON NE PORTE QUE SON TITRE. La légende passe SOUS lui, centrée. Le
- *    bouton redevient une ligne, donc une cible, et la légende se lit sans
- *    être un argument de vente de plus à l'intérieur de la surface cliquable.
+ * TROIS DESTINATIONS SUR QUATRE VONT SUR ouros.health, contre deux sur
+ * quatre avant. Deux changements l'expliquent :
+ *
+ * 1. L'ARTICLE ENTRE, ET IL PASSE PREMIER. « Garder son muscle sous GLP-1 »
+ *    est gratuit, ne demande pas de carte bancaire, et il est hébergé sur
+ *    ouros.health. Depuis que l'estimation a quitté la bio, c'était l'entrée
+ *    sans friction qui manquait : le premier lien demandait 39 €/mois à
+ *    quelqu'un qui venait de découvrir le compte.
+ * 2. L'APP SORT DE LA BIO. Elle fait partie d'Ouros, donc elle n'a plus à
+ *    être une destination à part — et c'était le seul lien qui quittait
+ *    ouros.health, pour une fiche App Store où personne ne lit rien.
+ *
+ * LES QUATRE BOUTONS SONT IDENTIQUES : même surface, même couleur, même
+ * taille de titre. C'est l'ordre de lecture qui hiérarchise, rien d'autre.
+ * L'ambre ne couvre plus le bouton, elle tient dans le bloc de 36px autour de
+ * l'icône, et les quatre blocs forment une colonne qui guide l'œil.
+ *
+ * CE QU'IL FAUT SURVEILLER, DIT FRANCHEMENT : un bouton blanc sur le crème de
+ * la page a une bordure à 1,19:1 et une surface à 1,05:1. Pour le contour
+ * d'une commande c'est très faible. Le signal « cliquable » repose donc
+ * entièrement sur le bloc ambre et la flèche. Si le taux de clic baisse après
+ * ce remaniement, c'est le premier endroit à regarder, avant la copie.
+ *
+ * Les autres choix, inchangés depuis le 13/12 :
+ *
+ * - `standalone` — la page est hors du miroir FR/EN. Sans lui, hreflang
+ *   annoncerait une jumelle `/fr/ig` qui n'existe pas, et le script de
+ *   détection de langue renverrait tout visiteur francophone — c'est-à-dire
+ *   le public visé — vers un 404.
+ * - Pas de navbar : le slot `nav` est remplacé par du vide. Une barre de
+ *   navigation ajoute des liens concurrents en haut d'une page qui n'en veut
+ *   pas, et son `position: fixed` passerait sur le bandeau photo.
+ * - LE NOM EST SUR LA PHOTO, pas sous elle, ce qui rend au corps de page les
+ *   117px que le bloc d'identité occupait.
+ * - Le pied de page est celui du site, pas un pied de page inventé ici.
  *
  * Aucun JavaScript de rendu, aucune dépendance. `noindex` : la page est faite
  * pour un lien cliqué, pas pour une recherche.
@@ -60,52 +73,79 @@ const HERO_H = 733;
    introuvable — alors que c'est l'assertion d'UTM, la seule qui protege
    l'attribution, qui ne s'executait plus.
 
-   `utm_content` distingue les deux boutons. Sans lui ils partagent source et
-   medium, donc dans les stats un clic scan et un clic app sont le meme
-   evenement : on sait que le trafic vient de la bio, jamais lequel des deux
-   boutons l'a produit. source et medium ne bougent pas, donc la serie ouverte
-   le 02/12 continue de se grouper comme avant.
+   `utm_content` distingue les liens entre eux. Sans lui ils partagent source
+   et medium, donc dans les stats un clic article et un clic scan sont le meme
+   evenement : on sait que le trafic vient de la bio, jamais lequel des liens
+   l'a produit. source et medium ne bougent pas, donc la serie ouverte le 02/12
+   continue de se grouper comme avant.
 
-   L'APP STORE N'A PAS D'UTM. Apple ignore utm_* et ne les transmet nulle part ;
-   ce qui remonte dans App Store Connect, c'est `ct` (campaign text) accompagne
-   de `pt` (provider token). On n'a pas de `pt`, donc `ct` seul ne remontera pas
-   non plus — mais le parametre est inoffensif et sera deja en place le jour ou
-   le compte developpeur fournira le token. Les utm_* sont gardes a cote pour
-   que les deux liens se lisent pareil dans le code et dans un futur
-   raccourcisseur. Fiche verifiee le 21/12 via l'API iTunes : id6768984220,
-   « Ouros health », editeur dont le site declare est www.ouros.health/scan. */
+   DEUX LIENS POINTENT SUR LA MEME PAGE, et c'est provisoire. La communaute
+   fait partie d'Ouros depuis le 31/12, mais ouros.health n'a aucune page qui
+   lui soit propre — sitemap verifie le 31/12, 23 URLs, aucune n'y mene. Elle
+   tombe donc sur l'accueil avec son propre `utm_content`, ce qui permet au
+   moins de compter les deux gestes separement. A corriger des qu'une page
+   communaute ou une ancre existe : c'est une ligne. */
+const ARTICLE_URL = 'https://www.ouros.health/ressources/garder-muscle-glp1?utm_source=instagram&utm_medium=bio&utm_content=article-muscle';
 const SCAN_URL = 'https://www.ouros.health/?utm_source=instagram&utm_medium=bio&utm_content=scan';
-const APP_URL = 'https://apps.apple.com/fr/app/ouros-health/id6768984220?ct=instagram-bio&utm_source=instagram&utm_medium=bio&utm_content=app';
+const COMMUNAUTE_URL = 'https://www.ouros.health/?utm_source=instagram&utm_medium=bio&utm_content=communaute';
+const QUIJESUIS_URL = '/ig/quijesuis';
 
 /**
- * LA COPIE EST CELLE DE LA MAQUETTE A1, validée le 21/12.
+ * LES QUATRE LIENS, DANS L'ORDRE OU ILS SE LISENT.
  *
- * DES PUCES, PAS DES COCHES. La liste n'énonce pas des bénéfices promis mais
- * ce que l'abonnement te donne, et une coche transforme chaque ligne en
- * promesse cochée d'avance.
+ * `event` est le nom de l'evenement PostHog, pose sur l'element en
+ * `data-ig-event` : la page n'a plus de classe par destination, donc le script
+ * lit l'attribut au lieu d'une liste de selecteurs qu'il faudrait tenir a jour
+ * a chaque lien ajoute.
  *
- * TROIS PUCES, TROIS CHOSES DIFFÉRENTES : ce qui est mesuré, qui te l'explique,
- * et ce qui se passe entre deux mesures. La troisième ne renomme pas les coachs
- * et les diététiciens, que la deuxième a déjà nommés : à trois lignes
- * d'intervalle, le lecteur ne lit pas une insistance, il lit un remplissage.
- * Ce qu'elle ajoute, c'est la DURÉE — l'abonnement n'est pas un rendez-vous
- * mensuel, il couvre aussi les vingt-neuf autres jours.
+ * UNE PHRASE, PAS TROIS PUCES. Elle dit ce qu'on trouve derriere le lien, au
+ * present, sans promettre un resultat. « 6 min de lecture » n'est pas un
+ * argument de vente, c'est le cout d'entree : c'est ce qui fait cliquer sur un
+ * article quand on ne connait pas celui qui l'a ecrit.
+ *
+ * LE PRIX RESTE SUR LA LIGNE DU SCAN. Il a quitte sa legende centree, pas la
+ * page : sans lui le clic est moins qualifie, et la deception arrive sur
+ * ouros.health, ou elle coute plus cher.
+ *
+ * Le titre de l'article porte un TRAIT D'UNION INSECABLE dans « GLP-1 » : avec
+ * le trait ordinaire, le bloc de l'icone mange assez de largeur pour que le
+ * « 1 » tombe seul sur une deuxieme ligne, et la ligne du bouton grandit de
+ * 22px pour un caractere.
  */
-const SCAN_POINTS = [
-    'Ta masse grasse et ton muscle suivis séparément',
-    'Ton bilan expliqué par un coach ou un diététicien',
-    'Un suivi entre deux scans, pas seulement le jour du bilan',
-];
-
-const APP_POINTS = [
-    "Des retours d'expérience réels",
-    'Tes questions, des réponses',
-    'Les petites victoires des autres, quand tu cales',
+const LIENS = [
+    {
+        href: ARTICLE_URL,
+        titre: 'Garder son muscle sous GLP\u20111',
+        phrase: 'Ce que montrent les études, et quoi faire mois par mois.',
+        icone: 'article',
+        event: 'ig_article_clicked',
+    },
+    {
+        href: SCAN_URL,
+        titre: 'Réserver mon scan',
+        phrase: '39 €/mois. Un scan corporel chaque mois, ton bilan expliqué.',
+        icone: 'scan',
+        event: 'ig_scan_clicked',
+    },
+    {
+        href: COMMUNAUTE_URL,
+        titre: 'La communauté GLP-1',
+        phrase: '+1 000 membres qui en prennent, ou qui hésitent.',
+        icone: 'communaute',
+        event: 'ig_communaute_clicked',
+    },
+    {
+        href: QUIJESUIS_URL,
+        titre: 'Qui je suis',
+        phrase: 'Entrepreneur dans la santé.',
+        icone: 'moi',
+        event: 'ig_secondary_clicked',
+    },
 ];
 ---
 <Layout
-    title="Max Guérois — Ouros Scan et la communauté GLP-1"
-    description="Un scan corporel chaque mois pour suivre ta masse grasse et ton muscle séparément, avec ou sans traitement GLP-1. Et la communauté, dans l'app."
+    title="Max Guérois — le muscle sous GLP-1, le scan, la communauté"
+    description="Garder son muscle sous GLP-1 : ce que montrent les études. Le scan corporel mensuel qui suit ta masse grasse et ton muscle séparément. Et la communauté."
     ogUrl="https://maxguerois.com/ig"
     ogImage={`https://maxguerois.com${HERO}`}
     ogImageAlt="Max Guérois, en conversation"
@@ -135,98 +175,47 @@ const APP_POINTS = [
         </div>
 
         <div class="ig-body">
-            <section class="ig-section">
-                <h2 class="ig-section-title">Tu perds du poids. Et tes muscles&nbsp;?</h2>
-                <p class="ig-section-desc">
-                    Un scan corporel chaque mois près de chez toi, ton bilan expliqué,
-                    et un plan ajusté avec l'équipe.
-                </p>
-
-                <ul class="ig-list">
-                    {SCAN_POINTS.map((item) => (
-                        <li class="ig-item">
-                            <svg class="ig-dot" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                                <circle cx="8" cy="8" r="2.6" fill="currentColor" />
-                            </svg>
-                            <span>{item}</span>
-                        </li>
-                    ))}
-                </ul>
-
-                <!-- L'ICONE A CHANGE AVEC LA DESTINATION : un cadre de visée
-                     remplace la courbe de l'estimation. Ce n'est plus une
-                     projection calculée, c'est une mesure prise sur toi. -->
-                <a class="ig-action ig-action--tinted ig-action--scan" href={SCAN_URL}>
-                    <span class="ig-action-left">
-                        <svg class="ig-action-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                            <path d="M3 7V4.6A1.6 1.6 0 014.6 3H7M13 3h2.4A1.6 1.6 0 0117 4.6V7M17 13v2.4a1.6 1.6 0 01-1.6 1.6H13M7 17H4.6A1.6 1.6 0 013 15.4V13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
-                            <circle cx="10" cy="10" r="2.6" stroke="currentColor" stroke-width="1.5" />
-                        </svg>
-                        <span class="ig-action-title">Réserver mon scan</span>
+            {LIENS.map((lien) => (
+                <a class="ig-link" href={lien.href} data-ig-event={lien.event}>
+                    <span class="ig-link-left">
+                        <span class="ig-tile" aria-hidden="true">
+                            {lien.icone === 'article' && (
+                                <svg class="ig-icon" width="19" height="19" viewBox="0 0 20 20" fill="none">
+                                    <path d="M4.5 3h8.2L16 6.3V17H4.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+                                    <path d="M12.4 3v3.4H16M7.3 9.6h5.4M7.3 12.8h3.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                </svg>
+                            )}
+                            {lien.icone === 'scan' && (
+                                <svg class="ig-icon" width="19" height="19" viewBox="0 0 20 20" fill="none">
+                                    <path d="M3 7V4.6A1.6 1.6 0 014.6 3H7M13 3h2.4A1.6 1.6 0 0117 4.6V7M17 13v2.4a1.6 1.6 0 01-1.6 1.6H13M7 17H4.6A1.6 1.6 0 013 15.4V13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+                                    <circle cx="10" cy="10" r="2.6" stroke="currentColor" stroke-width="1.5" />
+                                </svg>
+                            )}
+                            {lien.icone === 'communaute' && (
+                                <svg class="ig-icon" width="19" height="19" viewBox="0 0 20 20" fill="none">
+                                    <circle cx="7.6" cy="7.2" r="2.7" stroke="currentColor" stroke-width="1.5" />
+                                    <path d="M2.8 16.2c0-2.7 2.2-4.6 4.8-4.6s4.8 1.9 4.8 4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                    <circle cx="14.6" cy="8.4" r="2" stroke="currentColor" stroke-width="1.5" />
+                                    <path d="M14.2 12.2c1.9.2 3.3 1.7 3.3 3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                </svg>
+                            )}
+                            {lien.icone === 'moi' && (
+                                <svg class="ig-icon" width="19" height="19" viewBox="0 0 20 20" fill="none">
+                                    <circle cx="10" cy="7" r="3" stroke="currentColor" stroke-width="1.5" />
+                                    <path d="M4.2 16.6c0-3.1 2.6-5.2 5.8-5.2s5.8 2.1 5.8 5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+                                </svg>
+                            )}
+                        </span>
+                        <span class="ig-link-text">
+                            <span class="ig-link-title">{lien.titre}</span>
+                            <span class="ig-link-sub">{lien.phrase}</span>
+                        </span>
                     </span>
-                    <svg class="ig-action-arrow" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+                    <svg class="ig-link-arrow" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
                         <path d="M3 9h11M10 5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                 </a>
-                <p class="ig-action-note">39 €/mois · Sans engagement</p>
-            </section>
-
-            <section class="ig-section">
-                <h2 class="ig-section-title">La communauté, dans l'app</h2>
-                <p class="ig-section-desc">
-                    Des gens qui en prennent, qui en ont pris, qui hésitent. Tu lis, tu
-                    demandes, ou tu suis.
-                </p>
-                <!-- SUR SA PROPRE LIGNE, pas au bout du paragraphe : un chiffre
-                     de preuve sociale perd sa force des qu'il se lit comme une
-                     phrase de plus. Isole, il s'attrape sans lire. -->
-                <p class="ig-proof">+1 000 membres ont déjà rejoint</p>
-
-                <ul class="ig-list">
-                    {APP_POINTS.map((item) => (
-                        <li class="ig-item">
-                            <svg class="ig-dot" width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                                <circle cx="8" cy="8" r="2.6" fill="currentColor" />
-                            </svg>
-                            <span>{item}</span>
-                        </li>
-                    ))}
-                </ul>
-
-                <a class="ig-action ig-action--tinted ig-action--app" href={APP_URL}>
-                    <span class="ig-action-left">
-                        <svg class="ig-action-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                            <circle cx="7.6" cy="7.2" r="2.7" stroke="currentColor" stroke-width="1.5" />
-                            <path d="M2.8 16.2c0-2.7 2.2-4.6 4.8-4.6s4.8 1.9 4.8 4.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                            <circle cx="14.6" cy="8.4" r="2" stroke="currentColor" stroke-width="1.5" />
-                            <path d="M14.2 12.2c1.9.2 3.3 1.7 3.3 3.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                        </svg>
-                        <span class="ig-action-title">Télécharger l'app</span>
-                    </span>
-                    <svg class="ig-action-arrow" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                        <path d="M3 9h11M10 5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                    </svg>
-                </a>
-                <p class="ig-action-note">Gratuit · Sur iPhone</p>
-            </section>
-
-            <!-- Hors carte, et sans titre de section : ce lien est là pour
-                 vérifier qui parle, pas pour convertir. Lui donner un en-tête le
-                 mettrait au même rang que les deux sections. -->
-            <a class="ig-action ig-action--bare" href="/ig/quijesuis">
-                <span class="ig-action-left">
-                    <svg class="ig-action-icon" width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-                        <circle cx="10" cy="7" r="3" stroke="currentColor" stroke-width="1.5" />
-                        <path d="M4.2 16.6c0-3.1 2.6-5.2 5.8-5.2s5.8 2.1 5.8 5.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-                    </svg>
-                    <span class="ig-action-title">Qui je suis</span>
-                </span>
-                <svg class="ig-action-arrow" width="16" height="16" viewBox="0 0 18 18" fill="none" aria-hidden="true">
-                    <path d="M3 9h11M10 5l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-            </a>
-            <p class="ig-action-note">Entrepreneur dans la santé</p>
-
+            ))}
         </div>
 
     </main>
@@ -234,26 +223,30 @@ const APP_POINTS = [
 
 <script>
     /**
-     * Les trois gestes possibles sur cette page.
+     * Les quatre gestes possibles sur cette page.
      *
      * POURQUOI des evenements nommes plutot que l'autocapture. PostHog capture
      * deja le clic, mais noye dans `$autocapture` : pour sortir le chiffre il
      * faut filtrer sur un selecteur CSS, qui changera au premier remaniement de
      * la page et emportera la serie avec lui. Un evenement nomme survit au
-     * remaniement — celui-ci en est la preuve : la page a change de structure,
-     * `ig_cta_clicked` continue de compter la meme chose.
+     * remaniement — celui-ci en est la preuve : la page a change de structure
+     * trois fois depuis le 02/12, `ig_scan_clicked` continue de compter le meme
+     * geste vers la meme page.
      *
-     * LES DEUX EVENEMENTS CHANGENT DE NOM LE 21/12, ET C'EST VOULU. Jusqu'ici
-     * `ig_cta_clicked` avait ete garde malgre un remaniement de la page,
-     * precisement parce que la destination, elle, n'avait pas bouge : le meme
-     * clic vers la meme communaute restait comparable d'un mois sur l'autre.
-     * Cette fois les deux destinations changent — l'estimation gratuite laisse
-     * la place a un abonnement a 39 €/mois, la communaute web a une fiche App
-     * Store. Garder les anciens noms ferait se suivre dans une meme serie deux
-     * gestes qui ne veulent pas dire la meme chose : un taux de clic s'ecroule
-     * ou s'envole sans qu'on sache si la page a change ou si c'est l'offre.
-     * Mieux vaut une serie qui recommence qu'une serie qui ment. Les anciens
-     * noms restent lisibles dans PostHog jusqu'au 21/12.
+     * LE NOM EST LU SUR L'ELEMENT, plus ecrit ici. La page n'a plus de classe
+     * par destination : un seul gabarit, quatre liens generes depuis un tableau.
+     * `data-ig-event` fait que le jour ou un lien s'ajoute, il n'y a rien a
+     * toucher dans ce script — et surtout, rien a OUBLIER d'y toucher. L'ancien
+     * `querySelector` par classe avait exactement ce defaut : un lien ajoute
+     * sans sa ligne ici n'etait simplement jamais compte, en silence.
+     *
+     * `ig_communaute_clicked` est un nom neuf, et `ig_app_clicked` s'arrete le
+     * 31/12. Le geste a change de nature : ce n'etait pas un telechargement
+     * d'app, c'est maintenant une visite sur ouros.health. Les faire se suivre
+     * dans une meme serie ferait bouger un taux de clic sans qu'on sache si
+     * c'est la page ou la destination qui a change. Mieux vaut une serie qui
+     * recommence qu'une serie qui ment. L'historique reste lisible dans
+     * PostHog sous l'ancien nom.
      *
      * `destination` porte l'URL EN ENTIER, UTM compris. Le jour ou le lien en
      * bio portera une autre campagne, la ventilation sera deja la.
@@ -273,20 +266,13 @@ const APP_POINTS = [
         if (window.mgTrack) window.mgTrack(name, props);
     }
 
-    function on(selector, name) {
-        var el = document.querySelector(selector);
-        if (!el) return;
+    document.querySelectorAll('[data-ig-event]').forEach(function (el) {
         el.addEventListener('click', function () {
-            track(name, { destination: el.getAttribute('href') });
+            track(el.getAttribute('data-ig-event'), {
+                destination: el.getAttribute('href'),
+            });
         });
-    }
-
-    /* Sur les classes de DESTINATION, pas sur `--tinted` qui est maintenant
-       portee par les deux boutons : `querySelector` ne rendrait que le
-       premier, et le clic sur l'app ne serait jamais compte. */
-    on('.ig-action--scan', 'ig_scan_clicked');
-    on('.ig-action--app', 'ig_app_clicked');
-    on('.ig-action--bare', 'ig_secondary_clicked');
+    });
 </script>
 
 <style>
@@ -294,19 +280,17 @@ const APP_POINTS = [
        fois. Tout le reste tire sur les tokens de global.css, dark mode compris :
        la page n'a aucune règle [data-theme="dark"], et ne doit pas en gagner.
 
-       DEUX MAQUETTES, UN SEUL JEU DE VARIABLES. `S2.dc.html` est dessinée en
-       390x1148, `W1.dc.html` en 600 de large. Elles ne different pas de mise en
-       page — c'est tout l'interet de W1 — mais chaque mesure y grandit d'un
-       cran. Tout ce qui change entre les deux est une variable, et la seule
-       media query de la page les reecrit en bloc. Une valeur en dur ailleurs
-       qu'ici est un bug : elle ne suivrait pas le passage en 600. */
+       DEUX MAQUETTES, UN SEUL JEU DE VARIABLES. `F.dc.html` est dessinée en
+       390x983, sa version large en 600. Elles ne different pas de mise en page
+       — c'est tout l'interet — mais chaque mesure y grandit d'un cran. Tout ce
+       qui change entre les deux est une variable, et la seule media query de la
+       page les reecrit en bloc. Une valeur en dur ailleurs qu'ici est un bug :
+       elle ne suivrait pas le passage en 600. */
     .ig {
         /* Cadre */
         --ig-card-w: 420px;
         --ig-hero-h: 330px;
-        --ig-pad-body: 20px var(--sp-6) 40px;
-        --ig-card-pad: 18px var(--sp-4);
-        --ig-card-gap: var(--sp-3);
+        --ig-pad-body: 22px var(--sp-6) 40px;
 
         /* Identité sur la photo */
         --ig-t-name: 34px;
@@ -314,35 +298,17 @@ const APP_POINTS = [
         --ig-head-bottom: 18px;
         --ig-tag-w: none;
 
-        /* Sections */
-        --ig-t-section: 26px;
-        --ig-desc-top: var(--sp-2);
-        --ig-t-desc: 15px;
-
-        /* Listes */
-        --ig-list-top: var(--sp-4);
-        --ig-gap-item: 7px;
-        --ig-gap-icon: 10px;
-        --ig-dot: 14px;
-        --ig-dot-top: 3px;
-        --ig-t-item: 13.5px;
-        --ig-lh-item: 1.4;
-
-        /* Actions */
-        --ig-act-top: var(--sp-4);
-        --ig-act-pad: 13px var(--sp-4);
-        --ig-act-pad-primary: 14px var(--sp-4);
-        --ig-act-gap: var(--sp-3);
-        --ig-act-left-gap: var(--sp-3);
-        --ig-icon: 20px;
+        /* Liens */
+        --ig-link-gap: 10px;
+        --ig-link-pad: 13px 15px;
+        --ig-link-radius: 14px;
+        --ig-link-inner: 12px;
+        --ig-tile: 36px;
+        --ig-tile-radius: 11px;
+        --ig-icon: 19px;
         --ig-arrow: 16px;
-        --ig-arrow-primary: 18px;
-        --ig-t-title: 17px;
-        --ig-t-title-sm: 16px;
-        --ig-t-sub: 12px;
-        --ig-note-top: 8px;
-
-
+        --ig-t-title: 16px;
+        --ig-t-sub: 12.5px;
 
         /* LA CARTE S'ARRETE ICI. Sans ce plafond, seul `.ig-body` etait borne et
            la photo, elle, s'etirait a toute la fenetre : a 1440px elle faisait
@@ -352,12 +318,10 @@ const APP_POINTS = [
         max-width: var(--ig-card-w);
         margin-inline: auto;
 
-        /* PLUS DE RESSORT, PLUS DE 100svh. La page porte maintenant deux
-           sections completes : elle est plus haute qu'un ecran de telephone
-           quoi qu'il arrive, donc elle defile. Un `flex-grow` n'aurait plus
-           rien a distribuer, et `min-height: 100svh` rien a remplir. Ce qui
-           compte desormais n'est plus « tout tient », c'est « le premier bouton
-           est au-dessus du pli » : verifie a 390x844 et a 375x553. */
+        /* PLUS DE RESSORT, PLUS DE 100svh. Avec le pied de page du site, la
+           page depasse un ecran de telephone quoi qu'il arrive, donc elle
+           defile. Ce qui compte n'est pas « tout tient », c'est « les quatre
+           liens sont au-dessus du pli » : verifie a 390x844 et a 375x553. */
     }
 
     /* ── Le bandeau porte le nom ── */
@@ -419,124 +383,79 @@ const APP_POINTS = [
         color: #f0ece6;
     }
 
-    /* ── Le corps ── */
+    /* ── Le corps : quatre liens, un seul gabarit ── */
 
     .ig-body {
         padding: var(--ig-pad-body);
-    }
-
-    /* UNE SECTION EST UNE CARTE BLANCHE, comme la maquette la voulait. Elle
-       tirait jusqu'ici sur `--bg-subtle`, faute de mieux — mais ce jeton est
-       plus SOMBRE que la page en clair et plus CLAIR en sombre, donc la carte
-       etait creusee d'un cote et surelevee de l'autre. Le lecteur voyait, en
-       clair, deux cartes legerement enfoncees sous un bouton « Qui je suis »
-       reste a la couleur de la page, donc plus clair qu'elles : la hierarchie
-       des surfaces disait le contraire de celle du contenu.
-       `--surface-raised` nomme ce qui manquait — toujours un cran AU-DESSUS de
-       la page — et vaut le blanc pur en clair, la valeur de `--bg-subtle` en
-       sombre, ou elle joue deja ce role. Le cadre d'un pixel fait le reste. */
-    .ig-section {
-        padding: var(--ig-card-pad);
-        background: var(--surface-raised);
-        border: 1px solid var(--border);
-        border-radius: 16px;
-    }
-
-    .ig-section + .ig-section {
-        margin-top: var(--ig-card-gap);
-    }
-
-    .ig-section-title {
-        font-family: var(--font-display);
-        font-weight: 300;
-        font-size: var(--ig-t-section);
-        line-height: 1.15;
-        letter-spacing: -0.01em;
-    }
-
-    .ig-section-desc {
-        margin-top: var(--ig-desc-top);
-        font-size: var(--ig-t-desc);
-        line-height: 1.6;
-    }
-
-    /* LA COULEUR NE PORTE PAS L'EMPHASE ICI, LA GRAISSE LA PORTE. L'ambre
-       aurait ete le reflexe, mais `--accent` donne 2,6:1 sur la carte en mode
-       clair et l'ambre sombre 3,3:1 sur la carte en mode sombre : aucun des
-       deux ne passe le seuil d'un TEXTE dans les deux themes. Le jeton de
-       texte, lui, donne 15,6:1 et 14:1, et le 500 suffit a detacher la ligne
-       du paragraphe au-dessus. */
-    .ig-proof {
-        margin-top: var(--sp-2);
-        font-size: var(--ig-t-item);
-        font-weight: 500;
-        line-height: 1.4;
-    }
-
-    .ig-list {
-        list-style: none;
-        margin-top: var(--ig-list-top);
         display: flex;
         flex-direction: column;
-        gap: var(--ig-gap-item);
+        gap: var(--ig-link-gap);
     }
 
-    .ig-item {
-        display: flex;
-        align-items: flex-start;
-        gap: var(--ig-gap-icon);
-        font-size: var(--ig-t-item);
-        line-height: var(--ig-lh-item);
-        color: var(--text-secondary);
-    }
+    /* UN LIEN EST UNE LIGNE POSEE SUR LA PAGE. `--surface-raised` est toujours
+       un cran AU-DESSUS du fond — blanc pur en clair, la valeur de
+       `--bg-subtle` en sombre, ou elle joue deja ce role. `--bg-subtle` tout
+       seul ne convient pas : il est plus SOMBRE que la page en clair, donc le
+       bouton serait creuse au lieu d'etre pose.
 
-    .ig-dot {
-        flex: none;
-        width: var(--ig-dot);
-        height: var(--ig-dot);
-        margin-top: var(--ig-dot-top);
-        color: var(--accent);
-    }
-
-    /* ── Un seul gabarit pour les trois actions ──
-       Texte calé à gauche, icône devant, TITRE SEUL dans le bouton, flèche à
-       droite. La légende est sortie le 21/12 : elle vit maintenant sous le
-       bouton, centrée, en `.ig-action-note`. Le bouton redevient une ligne de
-       50px, donc une cible, et non un bloc à deux étages. */
-
-    .ig-action {
-        margin-top: var(--ig-act-top);
+       CE QUE CE GABARIT COUTE, ET IL FAUT L'ECRIRE : sur le creme, le blanc
+       donne 1,05:1 et la bordure 1,19:1. C'est tres faible pour le contour
+       d'une commande, loin des 3:1 attendus. Le signal « cliquable » repose
+       donc sur le bloc ambre a gauche et la fleche a droite, pas sur le cadre.
+       C'est le choix de la maquette B2, assume le 31/12 : trois ou quatre
+       aplats ambre d'affilee faisaient trop de couleur pour une page qui n'a
+       que des liens. Si le taux de clic baisse, regarder ici avant la copie. */
+    .ig-link {
         display: flex;
         align-items: center;
         justify-content: space-between;
-        gap: var(--ig-act-gap);
-        padding: var(--ig-act-pad);
-        border-radius: var(--radius-lg);
+        gap: var(--ig-link-inner);
+        padding: var(--ig-link-pad);
+        background: var(--surface-raised);
+        border: 1px solid var(--border);
+        border-radius: var(--ig-link-radius);
         text-decoration: none;
         color: var(--text);
-        transition:
-            opacity var(--duration-short) ease,
-            background-color var(--duration-short) ease;
+        transition: background-color var(--duration-short) ease;
     }
 
-    .ig-action-left {
+    /* Au survol comme a l'appui, parce qu'un telephone n'a pas de survol et que
+       c'est de la que vient le trafic. */
+    .ig-link:hover,
+    .ig-link:active {
+        background: var(--hover-bg);
+    }
+
+    .ig-link-left {
         display: flex;
         align-items: center;
-        gap: var(--ig-act-left-gap);
+        gap: 13px;
         flex-grow: 1;
         min-width: 0;
     }
 
+    /* L'AMBRE A QUITTE LA SURFACE DU BOUTON pour se replier ici.
+       `--accent-light` est une transparence, donc elle se pose sur le fond du
+       bouton quel qu'il soit : rien a reecrire en mode sombre. */
+    .ig-tile {
+        flex: none;
+        width: var(--ig-tile);
+        height: var(--ig-tile);
+        border-radius: var(--ig-tile-radius);
+        background: var(--accent-light);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
     /* L'AMBRE DOIT SE RETOURNER AVEC LE THEME, ET SANS REGLE DE THEME. Brut,
-       `--accent` donne 2,6:1 sur une carte claire — sous le seuil de 3:1 d'un
-       pictogramme. Un `#8a6224` fige reglait le clair et donnait 2,6:1 sur la
-       carte sombre, le meme defaut dans l'autre sens. Melange au jeton de
-       texte, l'ambre s'assombrit en mode clair et s'eclaircit en mode sombre,
-       parce que `--text` fait exactement ca. La premiere declaration est le
-       repli des navigateurs sans color-mix : elle vise le mode clair, le plus
-       frequent. Mesure le 21/12 : 3,83:1 en clair, 7,64:1 en sombre, pour un
-       seuil de 3:1. Avant le melange, l'ambre fige donnait 2,64:1 en sombre. */
-    .ig-action-icon {
+       `--accent` donne 2,6:1 sur une surface claire — sous le seuil de 3:1 d'un
+       pictogramme. Un `#8a6224` fige reglait le clair et donnait 2,6:1 sur le
+       fond sombre, le meme defaut dans l'autre sens. Melange au jeton de texte,
+       l'ambre s'assombrit en mode clair et s'eclaircit en mode sombre, parce
+       que `--text` fait exactement ca. La premiere declaration est le repli des
+       navigateurs sans color-mix : elle vise le mode clair, le plus frequent. */
+    .ig-icon {
         flex: none;
         width: var(--ig-icon);
         height: var(--ig-icon);
@@ -544,31 +463,33 @@ const APP_POINTS = [
         color: color-mix(in srgb, var(--accent) 70%, var(--text));
     }
 
-    .ig-action-title {
-        font-size: var(--ig-t-title-sm);
+    .ig-link-text {
+        display: flex;
+        flex-direction: column;
+        gap: 3px;
+        min-width: 0;
+    }
+
+    .ig-link-title {
+        font-size: var(--ig-t-title);
         font-weight: 500;
         line-height: 1.3;
     }
 
-    /* SOUS le bouton, et centrée sur la page. Elle n'est PAS alignée sur le
-       libellé du bouton, qui est décalé de l'icône : l'aligner là en ferait un
-       second étage détaché, avec un trou au milieu. Centrée, elle se lit comme
-       appartenant au bouton qu'elle suit — et les trois légendes de la page
-       suivent la même règle, y compris celle qui tombe hors carte juste avant
-       le pied de page, lui aussi centré. */
-    .ig-action-note {
-        margin-top: var(--ig-note-top);
+    /* DANS le bloc cliquable, sous le titre — et non centree sous le bouton
+       comme la legende du 21/12. Elle donne la raison de cliquer, donc elle
+       appartient a la surface qu'on touche. */
+    .ig-link-sub {
         font-size: var(--ig-t-sub);
         line-height: 1.4;
-        text-align: center;
         color: var(--text-secondary);
     }
 
-    /* LA FLECHE PORTE LE SIGNAL « CLIQUABLE » depuis que les deux boutons ont
-       la meme couleur de fond. `--text-tertiary` la laissait a 2,5:1 sur le
-       bouton en mode sombre, donc a peine visible la ou elle compte le plus.
-       Le melange suit le theme comme celui de l'icone, un cran plus discret. */
-    .ig-action-arrow {
+    /* LA FLECHE PORTE LA MOITIE DU SIGNAL « CLIQUABLE », l'autre moitie etant
+       le bloc ambre. `--text-tertiary` la laissait a 2,5:1 en mode sombre, donc
+       a peine visible la ou elle compte le plus. Le melange suit le theme comme
+       celui de l'icone, un cran plus discret. */
+    .ig-link-arrow {
         flex: none;
         width: var(--ig-arrow);
         height: var(--ig-arrow);
@@ -576,72 +497,20 @@ const APP_POINTS = [
         color: color-mix(in srgb, var(--text) 62%, transparent);
     }
 
-    /* DANS une carte, un bouton ne peut pas être une carte bordée de plus : la
-       boîte dans la boîte est le défaut classique de ce motif. Il prend l'ambre
-       très clair, qui se décline dans les deux thèmes — `--accent-light` est
-       une transparence, donc elle se pose sur le fond de carte quel qu'il soit.
-
-       LES DEUX BOUTONS DE CARTE ONT CETTE COULEUR depuis le 21/12 ; avant, le
-       premier était noir. Voir le point 5 de l'en-tête pour l'arbitrage et ce
-       qu'il coûte. */
-    .ig-action--tinted {
-        background: var(--accent-light);
-    }
-
-    /* L'ETAT PRESSE DOIT ETRE FRANC. Le bouton ne se détache de sa carte qu'à
-       1,17:1 : un assombrissement de quelques pour cent passerait sous le
-       doigt, qui masque en plus la moitié de la surface. `--accent-mid` double
-       la teinte, c'est le plus petit écart qui se voie encore. Au survol comme
-       à l'appui, parce qu'un téléphone n'a pas de survol et que c'est là que
-       vient le trafic. */
-    .ig-action--tinted:hover,
-    .ig-action--tinted:active { background: var(--accent-mid); }
-
-    /* Le scan garde un cran de plus que l'app : même couleur, mais titre et
-       flèche d'un point plus grands, et un chouïa plus de hauteur. C'est ce qui
-       reste de la hiérarchie une fois la couleur retirée, et ça suffit parce
-       que les deux ne sont jamais vus côte à côte. */
-    .ig-action--scan {
-        padding: var(--ig-act-pad-primary);
-    }
-
-    .ig-action--scan .ig-action-title { font-size: var(--ig-t-title); }
-
-    .ig-action--scan .ig-action-arrow {
-        width: var(--ig-arrow-primary);
-        height: var(--ig-arrow-primary);
-    }
-
-    /* Hors carte, mais sur la meme surface que les deux cartes : il est pose
-       sur la page comme elles, pas creuse dedans. La bordure, elle, reste ce
-       qui le distingue — c'est elle qui dit qu'il est d'un rang en dessous,
-       la ou les deux autres ont un titre et une liste. */
-    .ig-action--bare {
-        background: var(--surface-raised);
-        border: 1px solid var(--border);
-    }
-
-    .ig-action--bare:hover { background: var(--hover-bg); }
-
     /* PAS DE PIED DE PAGE PROPRE A CETTE PAGE : elle reprend celui du site.
-       Elle passait `hideFooter` depuis le 02/12, pour ne pas ajouter de sorties
-       a une page faite pour deux entrees — ce pied de page porte trois reseaux,
-       un email, la newsletter et la bascule de theme. Max l'a tranche le 13/12 :
-       mieux vaut le vrai pied de page du site qu'un pied de page invente ici.
-
-       CE QUE CA REGLE AU PASSAGE : il porte deja sa propre mention (« je ne
-       vends aucun traitement et je ne prescris rien… ») et le copyright, donc
-       la mention que cette page portait en double a disparu. Le corps garde
-       juste un bas genereux pour ne pas coller au filet du pied de page.
+       Il porte deja sa propre mention (« je ne vends aucun traitement et je ne
+       prescris rien… ») et le copyright, donc la mention que cette page portait
+       en double a disparu. Le corps garde juste un bas genereux pour ne pas
+       coller au filet du pied de page.
 
        `standalone` continue d'y supprimer la bascule de langue : la page n'a
        pas de jumelle, et le lien pointerait sur elle-meme. */
 
-    /* ── W1 : LA MEME PAGE, UNE COLONNE PLUS LARGE ──
+    /* ── LA MEME PAGE, UNE COLONNE PLUS LARGE ──
        Pas une seconde mise en page : la meme, d'un cran plus grande. 420 -> 600,
-       et chaque mesure dessinee dans `W1.dc.html` est reecrite ici. C'est le
-       seul endroit de la page ou un ecran large est traite, et il ne contient
-       que des variables, plus la bordure qui fait de la colonne une carte.
+       et chaque mesure grandit avec. C'est le seul endroit de la page ou un
+       ecran large est traite, et il ne contient que des variables, plus la
+       bordure qui fait de la colonne une carte.
 
        POURQUOI 600 ET PAS LA FENETRE : a 15px, une ligne de 600 moins les
        gouttieres fait deja 75 caracteres, le haut de la fourchette lisible.
@@ -653,37 +522,22 @@ const APP_POINTS = [
             --ig-card-w: 600px;
             --ig-hero-h: 340px;
             --ig-pad-body: var(--sp-6) var(--sp-6) 56px;
-            --ig-card-pad: var(--sp-6);
-            --ig-card-gap: var(--sp-4);
 
             --ig-t-name: 36px;
             --ig-t-tag: 15px;
             --ig-head-bottom: 20px;
             --ig-tag-w: 380px;
 
-            --ig-t-section: 27px;
-            --ig-desc-top: 9px;
-
-            --ig-list-top: var(--sp-4);
-            --ig-gap-item: var(--sp-2);
-            --ig-gap-icon: 11px;
-            --ig-dot: 15px;
-            --ig-dot-top: 4px;
-            --ig-t-item: 14px;
-            --ig-lh-item: 1.45;
-
-            --ig-act-top: 18px;
-            --ig-act-pad: 14px 18px;
-            --ig-act-pad-primary: 15px 18px;
-            --ig-act-gap: 14px;
-            --ig-act-left-gap: 13px;
+            --ig-link-gap: var(--sp-3);
+            --ig-link-pad: 15px 18px;
+            --ig-link-radius: var(--radius-lg);
+            --ig-link-inner: 14px;
+            --ig-tile: 40px;
+            --ig-tile-radius: 12px;
             --ig-icon: 21px;
             --ig-arrow: 18px;
-            --ig-arrow-primary: 18px;
-            --ig-t-title: 18px;
-            --ig-t-sub: 12.5px;
-            --ig-note-top: 9px;
-
+            --ig-t-title: 17px;
+            --ig-t-sub: 13px;
 
             /* La colonne devient une carte posée sur la page : le cadre et le
                coin arrondi disent que le fond vide autour est voulu. Mobile n'y
@@ -704,10 +558,11 @@ const APP_POINTS = [
     }
 
     /* La page défile de toute façon : ce que ces paliers achètent n'est plus
-       « tout tient », c'est de remonter le premier bouton au-dessus du pli sur
-       un téléphone court. Le bandeau est ce qui coûte le plus cher par pixel
-       d'information : il maigrit là, et seulement là. */
-    /* BORNEES A L'ETROIT, et c'est un correctif, pas un detail : sans
+       « tout tient », c'est de garder les quatre liens au-dessus du pli sur un
+       téléphone court. Le bandeau est ce qui coûte le plus cher par pixel
+       d'information : il maigrit là, et seulement là.
+
+       BORNEES A L'ETROIT, et c'est un correctif, pas un detail : sans
        `max-width`, un portable en 1280x720 — ecran large mais court — tombait
        dans ce palier et perdait 80px de bandeau pour rien, puisque la colonne y
        fait 600 et defile de toute facon. Ces paliers ne parlent qu'au

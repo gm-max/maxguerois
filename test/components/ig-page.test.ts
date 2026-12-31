@@ -100,29 +100,49 @@ describe('/ig — la page bio Instagram', () => {
         expect(constant('SCAN_URL')).toBe(
             'https://www.ouros.health/?utm_source=instagram&utm_medium=bio&utm_content=scan',
         );
-        // Et c'est bien CETTE constante que porte le bouton, pas une URL ecrite
-        // a cote : sans cette ligne, la precedente garderait une valeur morte.
-        expect(page).toContain(
-            'class="ig-action ig-action--tinted ig-action--scan" href={SCAN_URL}',
-        );
+        // Et c'est bien CETTE constante que porte le lien du scan, pas une URL
+        // ecrite a cote : sans cette ligne, la precedente garderait une valeur
+        // morte. Les quatre liens etant generes depuis `LIENS`, c'est l'entree
+        // du tableau qui fait foi, pas une classe dans le markup.
+        expect(page).toMatch(/href: SCAN_URL,[\s\S]{0,200}?event: 'ig_scan_clicked'/);
     });
 
-    it("envoie vers la bonne fiche App Store, avec son jeton de campagne", () => {
-        // L'ID EST LE CONTRAT. Une faute d'un chiffre ne casse rien a la CI et
-        // envoie tout le trafic de la bio sur une fiche qui n'est pas la notre,
-        // ou sur une page d'erreur de l'App Store. Verifie le 21/12 via
-        // l'API iTunes : id6768984220, « Ouros health », editeur dont le site
-        // declare est www.ouros.health/scan.
-        expect(constant('APP_URL')).toBe(
-            'https://apps.apple.com/fr/app/ouros-health/id6768984220?ct=instagram-bio&utm_source=instagram&utm_medium=bio&utm_content=app',
+    it("met l'article en premier, avec son slug exact et son UTM", () => {
+        // LE SLUG EST LE CONTRAT. Une faute ici n'echoue nulle part et envoie
+        // le lien le plus clique de la bio sur un 404 d'ouros.health. Page
+        // verifiee le 31/12 dans le sitemap : /ressources/garder-muscle-glp1.
+        expect(constant('ARTICLE_URL')).toBe(
+            'https://www.ouros.health/ressources/garder-muscle-glp1?utm_source=instagram&utm_medium=bio&utm_content=article-muscle',
         );
-        expect(page).toContain(
-            'class="ig-action ig-action--tinted ig-action--app" href={APP_URL}',
-        );
+        // PREMIER DANS LE TABLEAU, donc premier sur la page. C'est le seul lien
+        // gratuit et sans carte bancaire : le mettre apres le scan, c'est
+        // demander 39 €/mois a quelqu'un qui vient de decouvrir le compte.
+        const ordre = page.slice(page.indexOf('const LIENS'));
+        expect(ordre.indexOf('ARTICLE_URL')).toBeLessThan(ordre.indexOf('SCAN_URL'));
     });
 
-    it('pointe le second lien sur la landing re-sluguee, pas sur la 301', () => {
-        expect(page).toContain('class="ig-action ig-action--bare" href="/ig/quijesuis"');
+    it("ne renvoie plus nulle part vers l'App Store", () => {
+        // L'app fait partie d'Ouros depuis le 31/12 : elle n'est plus une
+        // destination a part, et c'etait le seul lien qui quittait
+        // ouros.health. Si quelqu'un la remet, que ce soit un choix, pas un
+        // copier-coller d'une ancienne version.
+        expect(page).not.toContain('apps.apple.com');
+        expect(page).not.toContain('APP_URL');
+    });
+
+    it('donne a la communaute son propre utm_content, malgre la page partagee', () => {
+        // DEUX LIENS SUR LA MEME PAGE, faute de page communaute sur
+        // ouros.health (sitemap verifie le 31/12). Sans `utm_content`
+        // distinct, les deux gestes seraient le meme evenement dans les stats
+        // et on ne saurait jamais lequel des deux liens travaille.
+        expect(constant('COMMUNAUTE_URL')).toBe(
+            'https://www.ouros.health/?utm_source=instagram&utm_medium=bio&utm_content=communaute',
+        );
+        expect(constant('COMMUNAUTE_URL')).not.toBe(constant('SCAN_URL'));
+    });
+
+    it('pointe le dernier lien sur la landing re-sluguee, pas sur la 301', () => {
+        expect(constant('QUIJESUIS_URL')).toBe('/ig/quijesuis');
         expect(page).not.toContain('href="/peptides"');
     });
 
@@ -130,25 +150,39 @@ describe('/ig — la page bio Instagram', () => {
         expect(page).toMatch(/\n\s+noindex\n/);
     });
 
-    it("nomme les trois clics, au lieu de les laisser dans l'autocapture", () => {
+    it("nomme chaque clic, au lieu de les laisser dans l'autocapture", () => {
         // Un evenement NOMME, parce que ce sont les seuls chiffres de cette
         // page et que l'alternative — filtrer `$autocapture` sur un selecteur
         // CSS — meurt au premier remaniement, en emportant la serie.
-        expect(page).toContain("on('.ig-action--scan', 'ig_scan_clicked')");
-        expect(page).toContain("on('.ig-action--app', 'ig_app_clicked')");
-        expect(page).toContain("on('.ig-action--bare', 'ig_secondary_clicked')");
+        for (const nom of [
+            'ig_article_clicked',
+            'ig_scan_clicked',
+            'ig_communaute_clicked',
+            'ig_secondary_clicked',
+        ]) {
+            expect(page).toContain(`event: '${nom}'`);
+        }
     });
 
-    it("n'accroche aucun evenement sur la classe que les deux boutons partagent", () => {
-        // LE PIEGE DU JOUR OU LES DEUX BOUTONS SONT PASSES A LA MEME COULEUR.
-        // `on()` fait un `querySelector`, qui ne rend que le PREMIER element :
-        // accroche sur `.ig-action--tinted`, l'evenement ne compterait que le
-        // scan, et le clic vers l'app ne remonterait jamais. Rien ne le
-        // signalerait — pas une erreur, juste un compteur a zero. Les classes
-        // de destination existent pour ca.
-        expect(page).not.toContain("on('.ig-action--tinted'");
-        expect(page).toContain('ig-action--scan');
-        expect(page).toContain('ig-action--app');
+    it('accroche par attribut, donc un lien ajoute est compte sans rien toucher', () => {
+        // LE PIEGE QUE CA FERME. L'ancien script listait un `querySelector` par
+        // classe de destination : un lien ajoute sans sa ligne dans le script
+        // n'etait simplement jamais compte, en silence — pas une erreur, juste
+        // un compteur a zero. Lire `data-ig-event` sur l'element fait qu'il n'y
+        // a plus rien a oublier.
+        expect(page).toContain("document.querySelectorAll('[data-ig-event]')");
+        expect(page).toContain('data-ig-event={lien.event}');
+        expect(page).not.toContain("on('.ig-action");
+    });
+
+    it('donne un evenement DIFFERENT a chacun des quatre liens', () => {
+        // Deux liens qui partagent un nom se confondent dans PostHog, et le
+        // copier-coller d'une entree de `LIENS` est exactement la facon dont ca
+        // arrive. Le cas est reel ici : scan et communaute pointent sur la meme
+        // page, donc seuls le nom et l'utm_content les distinguent.
+        const noms = [...page.matchAll(/event: '(\w+)'/g)].map((m) => m[1]);
+        expect(noms).toHaveLength(4);
+        expect(new Set(noms).size).toBe(4);
     });
 
     it('passe par la file de Layout, jamais par posthog en direct', () => {
@@ -177,13 +211,16 @@ describe('/ig — la page bio Instagram', () => {
 
     it("ne fige aucune couleur de bouton, et ne gagne pas de regle de theme", () => {
         // LE PIEGE DE CETTE PAGE. Le reflexe, devant une maquette, est d'ecrire
-        // la couleur vue : `background: #f5ece0`. En mode sombre la carte passe
-        // a #1a1815, et un bouton creme fige y deviendrait une tache claire sur
-        // fond sombre au lieu d'une teinte. `--accent-light` est une
-        // transparence ambree : elle se pose sur le fond de carte quel qu'il
-        // soit, donc elle suit le theme toute seule.
-        expect(page).toMatch(/\.ig-action--tinted \{[^}]*background: var\(--accent-light\);/);
+        // la couleur vue : `background: #ffffff` pour le bouton, `#f5ece0` pour
+        // le bloc de l'icone. En mode sombre la page passe a #0f0e0c, et ces
+        // deux valeurs figees y deviendraient des taches claires. Les jetons,
+        // eux, se retournent : `--surface-raised` vaut #1a1815 en sombre, et
+        // `--accent-light` est une transparence qui se pose sur le fond quel
+        // qu'il soit.
+        expect(page).toMatch(/\.ig-link \{[^}]*background: var\(--surface-raised\);/);
+        expect(page).toMatch(/\.ig-tile \{[^}]*background: var\(--accent-light\);/);
         expect(page).not.toContain('background: #f5ece0');
+        expect(page).not.toContain('background: #ffffff');
         // Et la page ne gagne aucune REGLE de theme pour s'en sortir. On vise
         // le selecteur suivi de son accolade, pas la chaine : les commentaires
         // de la page citent le nom du selecteur, et une recherche litterale se
@@ -191,16 +228,18 @@ describe('/ig — la page bio Instagram', () => {
         expect(page).not.toMatch(/\[data-theme="dark"\]\s*\{/);
     });
 
-    it("sort la legende du bouton, au lieu de la laisser dedans", () => {
-        // Le bouton ne porte que son titre depuis le 21/12. Un `ig-action-sub`
-        // qui reapparait, c'est la legende revenue dans la surface cliquable —
-        // le bouton redevient un bloc a deux etages, et la regle se perd sans
-        // que rien ne casse.
-        expect(page).not.toContain('ig-action-sub');
-        expect(page).toMatch(/\.ig-action-note \{[^}]*text-align: center;/);
-        // Les trois : le scan, l'app, et « Qui je suis ». Si une seule
-        // disparait, la page garde deux regles au lieu d'une.
-        expect(page.match(/class="ig-action-note"/g)).toHaveLength(3);
+    it('remet la phrase DANS le bloc cliquable, et supprime la legende centree', () => {
+        // Le 21/12 la legende etait sortie sous le bouton, centree, parce que
+        // le bouton ne portait que son titre. Le 31/12 la phrase remonte dans
+        // la surface cliquable : c'est elle qui donne la raison de cliquer,
+        // donc elle appartient a ce qu'on touche. Une `ig-action-note` qui
+        // reapparait, c'est l'ancienne regle revenue a cote de la nouvelle, et
+        // la page porterait les deux sans que rien ne casse.
+        expect(page).not.toContain('ig-action-note');
+        expect(page).toContain('class="ig-link-sub"');
+        // La phrase est bien A L'INTERIEUR de l'ancre, pas posee apres elle.
+        const bloc = page.slice(page.indexOf('<a class="ig-link"'));
+        expect(bloc.indexOf('ig-link-sub')).toBeLessThan(bloc.indexOf('</a>'));
     });
 
     it("fait suivre le theme a l'icone et a la fleche, sans regle de theme", () => {
@@ -211,10 +250,10 @@ describe('/ig — la page bio Instagram', () => {
         // les deux se retournent avec le theme : 3,83:1 et 4,55:1 en clair,
         // 7,64:1 et 5,32:1 en sombre, pour un seuil de 3:1.
         expect(page).toMatch(
-            /\.ig-action-icon \{[^}]*color: color-mix\(in srgb, var\(--accent\) 70%, var\(--text\)\);/,
+            /\.ig-icon \{[^}]*color: color-mix\(in srgb, var\(--accent\) 70%, var\(--text\)\);/,
         );
         expect(page).toMatch(
-            /\.ig-action-arrow \{[^}]*color: color-mix\(in srgb, var\(--text\) 62%, transparent\);/,
+            /\.ig-link-arrow \{[^}]*color: color-mix\(in srgb, var\(--text\) 62%, transparent\);/,
         );
         // Le repli des navigateurs sans color-mix reste DEVANT, sinon la
         // declaration moderne serait ecrasee par l'ancienne.
@@ -230,9 +269,8 @@ describe('/ig — la page bio Instagram', () => {
         // enfoncees sous un bouton « Qui je suis » reste a la couleur de la
         // page, donc plus clair qu'elles : les surfaces disaient le contraire
         // de la hierarchie du contenu.
-        expect(page).toMatch(/\.ig-section \{[^}]*background: var\(--surface-raised\);/);
-        expect(page).toMatch(/\.ig-action--bare \{[^}]*background: var\(--surface-raised\);/);
-        expect(page).not.toMatch(/\.ig-section \{[^}]*background: var\(--bg-subtle\);/);
+        expect(page).toMatch(/\.ig-link \{[^}]*background: var\(--surface-raised\);/);
+        expect(page).not.toMatch(/\.ig-link \{[^}]*background: var\(--bg-subtle\);/);
     });
 
     it('garde --surface-raised plus claire que la page dans les deux themes', () => {
@@ -251,10 +289,21 @@ describe('/ig — la page bio Instagram', () => {
     });
 
     it("marque l'etat presse, et pas seulement le survol", () => {
-        // Le bouton ambre ne se detache de sa carte qu'a 1,17:1. Sur un
-        // telephone il n'y a pas de survol, et le doigt masque la moitie de la
-        // surface : sans `:active`, l'appui ne produit AUCUN retour visuel.
-        expect(page).toContain('.ig-action--tinted:active');
+        // Le bouton blanc ne se detache de la page qu'a 1,05:1, bordure
+        // comprise a 1,19:1. Sur un telephone il n'y a pas de survol, et le
+        // doigt masque la moitie de la surface : sans `:active`, l'appui ne
+        // produit AUCUN retour visuel sur le seul geste que la page attend.
+        expect(page).toContain('.ig-link:active');
+    });
+
+    it('garde les quatre liens au meme gabarit', () => {
+        // L'ARBITRAGE DU 31/12, ECRIT DANS UN TEST PARCE QU'IL SE DEFAIT TOUT
+        // SEUL. A chaque fois qu'on voudra « faire ressortir » le scan, le
+        // reflexe sera de lui donner une couleur ou une taille a lui. C'est
+        // l'ordre de lecture qui hierarchise ici, rien d'autre : une classe de
+        // modification par destination est le debut du retour en arriere.
+        expect(page).not.toMatch(/\.ig-link--\w/);
+        expect(page.match(/class="ig-link"/g)).toHaveLength(1);
     });
 
     it('elargit la colonne au lieu de dessiner une seconde page', () => {
